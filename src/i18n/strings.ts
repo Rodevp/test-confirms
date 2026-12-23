@@ -44,7 +44,7 @@ export const es = {
   'game.signalHit': 'golpea ahora',
   'game.signalReady': 'a la espera',
 
-  'game.readyTitle': 'press any button start',
+  'game.readyTitle': 'pulsa cualquier botón para empezar',
   'game.readyBody':
     'cuando el jugador presione cualquier botón de su mando aparecerá el comando y el cuadro de señal empezará a cambiar de color hasta que salga el azul',
   'game.readyNrs': 'comando o secuencia si es jugador de NRS',
@@ -85,7 +85,7 @@ export const es = {
   'rules.close': 'cerrar',
   'rules.r1.title': 'el cuadro de señal va cambiando de color',
   'rules.r1.body':
-    'El cuadro de señal va aparte de los comandos: los comandos se muestran neutros y lo único que cambia de color es ese cuadro, que va variando como las muchas cosas que pasan en una pelea. A mayor dificultad el color cambia más rápido.',
+    'El cuadro de señal va aparte de los comandos: los comandos se muestran neutros y lo único que cambia de color es ese cuadro, que va variando como las muchas cosas que pasan en una pelea. Los colores de ruido son de una gama fría parecida (cian, teal, azul profundo, índigo, violeta) pero nunca iguales entre sí, así que tienes que afinar el matiz. A mayor dificultad el color cambia más rápido.',
   'rules.r2.title': 'prepara la entrada (se puede bufferizar)',
   'rules.r2.body':
     'Antes de la señal azul ejecutas la parte bufferizada: en clásico las direcciones del comando, en NRS una secuencia corta de 2 a 4 inputs que mezcla botones y movimientos (por ejemplo izquierda + 1, 1, 1 o 2, 2). Puedes adelantarla, el juego la guarda.',
@@ -162,7 +162,7 @@ export const en: Record<StringKey, string> = {
   'game.signalHit': 'hit now',
   'game.signalReady': 'waiting',
 
-  'game.readyTitle': 'press any button start',
+  'game.readyTitle': 'press any button to start',
   'game.readyBody':
     'once the player presses any button on their pad the command appears and the signal box starts changing color until the blue comes out',
   'game.readyNrs': 'command or sequence if the player is NRS',
@@ -203,7 +203,7 @@ export const en: Record<StringKey, string> = {
   'rules.close': 'close',
   'rules.r1.title': 'the signal box keeps changing color',
   'rules.r1.body':
-    'The signal box sits apart from the commands: the commands are shown neutral and the only thing that changes color is that box, which varies like all the things happening in a fight. At a higher difficulty the color changes faster.',
+    'The signal box sits apart from the commands: the commands are shown neutral and the only thing that changes color is that box, which varies like all the things happening in a fight. The noise colors come from a similar cold gamut (cyan, teal, deep blue, indigo, violet) but are never identical to each other, so you have to read the hue. At a higher difficulty the color changes faster.',
   'rules.r2.title': 'prepare the input (it can be buffered)',
   'rules.r2.body':
     'Before the blue signal you execute the buffered part: the command directions in classic, in NRS a short sequence of 2 to 4 inputs mixing buttons and motions (like left + 1, 1, 1 or 2, 2). You can enter it early, the game keeps it.',

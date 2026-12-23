@@ -64,11 +64,13 @@ combate y tú tienes que estar pendiente de él:
   comando, y es lo único que tiene color. Los comandos se muestran neutrales en su propia tarjeta.
 - **Los comandos no tienen color.** Los chips son neutros, salvo **el input que tienes que confirmar**,
   que se marca en **verde claro** (el siguiente del buffer y el golpe de confirmación).
-- **El cuadro va variando solo** con colores de ruido (rojo, verde, ámbar, morado, rosa...) y **cada
-  vez más rápido cuanto más alta la dificultad**: Normal ~135 ms por cambio, Competitivo ~85 ms,
-  Experto ~55 ms.
+- **El cuadro va variando solo** con colores de ruido de una **gama fría parecida pero no idéntica**
+  (cian, teal, azul profundo, índigo, violeta...) y **cada vez más rápido cuanto más alta la
+  dificultad**: Normal ~135 ms por cambio, Competitivo ~85 ms, Experto ~55 ms. Al ser todos de la
+  misma familia, el ojo no puede fiarse del "salto de color" y tiene que afinar el matiz.
 - **El azul está reservado para el hit.** Cuando el cuadro se pone azul normal es el único momento en
-  que la pulsación cuenta. Ningún color de ruido es azul, así que no hay falsos positivos.
+  que la pulsación cuenta. Ningún color de ruido es ese azul (`#1e88e5`), así que no hay falsos
+  positivos; además el hit lleva borde sólido, glow y latido para que nunca se confunda con el ruido.
 
 ### Controles
 

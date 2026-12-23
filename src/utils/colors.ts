@@ -4,17 +4,17 @@ export const HIT_COLOR = '#1e88e5';
 export const HIT_COLOR_SOFT = 'rgba(30, 136, 229, 0.18)';
 
 /**
- * Colores de ruido del cuadro central. Nunca azules: el azul esta
- * reservado exclusivamente para la senal de hit.
+ * Colores de ruido del cuadro de senal: una gama fria parecida (azules, cian,
+ * indigo y violeta) pero nunca igual entre si ni igual al azul del hit.
+ * Asi el ojo no se distrae con saltos de color y tiene que afinar el matiz.
  */
 export const DISTRACTION_COLORS = [
-  '#e53935',
-  '#43a047',
-  '#f9a825',
-  '#8e24aa',
-  '#d81b60',
-  '#fb8c00',
-  '#6d4c41',
+  '#0097a7',
+  '#00838f',
+  '#0d47a1',
+  '#283593',
+  '#4527a0',
+  '#6a1b9a',
 ];
 
 export const NEUTRAL_COLOR = '#2b3448';
