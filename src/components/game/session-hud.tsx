@@ -25,6 +25,11 @@ export function SessionHud() {
   // La ventana ya se cerro: se muestran los frames consumidos, en rojo
   const late = attempt?.phase === 'timed' && elapsed > attempt.windowFrames;
 
+  // 360, media luna y super arrancan con el movimiento, no con un boton
+  const startsWithMotion = attempt ? !attempt.needsStartButton : false;
+  const phaseKey: StringKey =
+    phase === 'ready' && startsWithMotion ? 'game.phase.readyMotion' : PHASE_KEY[phase];
+
   return (
     <div className="card game-hud">
       <span className="hud-pill">
@@ -59,7 +64,7 @@ export function SessionHud() {
           late ? 'hud-phase--late' : ''
         } ${phase === 'done' ? 'hud-phase--done' : ''}`}
       >
-        {late ? t('game.phase.late') : t(PHASE_KEY[phase])}
+        {late ? t('game.phase.late') : t(phaseKey)}
       </span>
     </div>
   );

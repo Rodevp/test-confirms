@@ -2,7 +2,14 @@ import { animated, useSpring } from '@react-spring/web';
 import { LuX } from 'react-icons/lu';
 import { useEscapeKey } from '../hooks/use-escape-key';
 import { useTranslate } from '../i18n/use-translate';
-import { BUTTON_LETTER, CLASSIC_COMMANDS, NRS_COMMANDS, stepLabel } from '../utils/commands';
+import {
+  BUTTON_LETTER,
+  CLASSIC_BUTTON_START_COMMANDS,
+  CLASSIC_COMMANDS,
+  NRS_COMMANDS,
+  NRS_HIT,
+  stepLabel,
+} from '../utils/commands';
 import { DIFFICULTIES } from '../utils/difficulty';
 import type { Step } from '../utils/types';
 
@@ -81,6 +88,11 @@ export function RulesModal({ onClose }: RulesModalProps) {
                 <tr key={command.id}>
                   <td>{command.id}</td>
                   <td>{classicSteps(command.steps)}</td>
+                  <td>
+                    {CLASSIC_BUTTON_START_COMMANDS.includes(command.id)
+                      ? t('rules.classicPattern.button')
+                      : t('rules.classicPattern.motion')}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -99,6 +111,10 @@ export function RulesModal({ onClose }: RulesModalProps) {
                   </td>
                 </tr>
               ))}
+              <tr>
+                <td>{NRS_HIT.name}</td>
+                <td>{t('rules.nrsDoubleHit')}</td>
+              </tr>
             </tbody>
           </table>
           <p className="rules-note">{t('rules.nrsNote')}</p>

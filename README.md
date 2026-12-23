@@ -30,29 +30,33 @@ npm run typecheck
 
 Cada intento tiene una **preparación** (sin cronometrar) y una **confirmación** (cronometrada).
 
-1. **press any button start**: el intento está en espera. Cuando pulsas cualquier botón del mando, el
-   comando aparece y el cuadro central empieza a moverse.
-2. **Preparación (buffer)**: ejecutas la parte bufferizada del comando. Puedes adelantarla, el juego la
-   guarda y no penaliza.
+1. **Espera**: el intento está en pausa. En **clásico**, shoryuken, haduken y tatsu arrancan con un
+   **botón (1 o 2)**; 360, media luna y super arrancan directamente con el **movimiento**, sin botón previo.
+   En **NRS** se arranca con cualquier botón (1-4).
+2. **Preparación (buffer)**: ejecutas la parte bufferizada. Puedes adelantarla, el juego la guarda y no
+   penaliza.
    - **clásico**: las direcciones del comando (shoryuken, haduken, tatsu, 360, media luna, super). El
-     golpe de confirmación solo puede ser el **botón 1 (X) o el 2 (Y)**.
-   - **NRS**: una **secuencia corta de 2 a 4 inputs** que mezcla botones (1, 2, 3, 4) y direcciones
-     (por ejemplo `⬅️ + 1`, `1, 1`, `2, 2`). Las direcciones son **atrás, adelante y abajo**; arriba
-     nunca sale y un `⬇️` suelto nunca va justo antes de un botón.
+     golpe de confirmación solo puede ser el **botón 1 (X) o el 2 (Y)**; en clásico los botones 3 y 4 no
+     están activos.
+   - **NRS**: una **cadena de 2 a 4 inputs** que mezcla botones (1, 2, 3, 4) y direcciones
+     (por ejemplo `1 1 2`, `atrás 2 2`, `2 2 3 2`). Las direcciones son **atrás, adelante y abajo**; arriba
+     nunca sale, un `⬇️` suelto nunca va justo antes de un botón y el mismo botón nunca se repite
+     **tres veces seguidas**.
 3. **Señal azul**: cuando el **cuadro de señal** se pone **azul normal** arranca la ventana de
    confirmación. El azul nunca es relleno: solo el hit.
-4. **Confirmación** (dentro de la ventana), la cadena NRS más el golpe:
-   - **clásico**: pulsas el botón de golpe (1 o 2).
-   - **NRS**: ejecutas la **cadena + el golpe**. Las cadenas son `←` (atrás), `→` (adelante),
-     `↓→` (abajo adelante), `↓←` (abajo atrás) y `←→` (atrás adelante), y a veces **solo el golpe**
-     (`1`, `3`). Cada cadena son 1 o 2 direcciones más 1 o 2 botones.
+4. **Confirmación** (dentro de la ventana). Siempre es una **cadena**, nunca un input suelto:
+   - **clásico**: pulsas el botón de golpe (1 o 2). Patrón: `botón + movimiento + golpe` en shoryuken,
+     haduken y tatsu; `movimiento + golpe` en 360, media luna y super.
+   - **NRS**: o el **movimiento de dos teclas + el golpe** (`↓→ 1`, `↓← 2`, `←→ 3`) o el **doble golpe**
+     (`2 3`). Nunca una dirección suelta (`← 1`) ni un botón suelto.
 5. **Frames**: se miden de la señal azul hasta la **última pulsación** de la confirmación. El resto de la
    secuencia es buffer, así que no cuenta: si la secuencia es `1,3` y el siguiente es `2`, se evalúa
    cuánto demoraste en pulsar `2`. Igual con ejercicios tipo `2, ←→ 3`.
    Pulsar antes de la señal es **PRONTO**; pasarse es **TARDE**, y en ese caso **se guardan los frames
    igualmente** (se ven en rojo) para que cuenten en el promedio, el mejor (mínimo) y el peor (máximo).
 
-Ventanas por dificultad (frames a 60 fps): **Normal 18-22**, **Competitivo 15-18**, **Experto 12-15**.
+Ventanas por dificultad (frames a 60 fps, el límite de los juegos de pelea): **Normal 18-22**,
+**Competitivo 15-18**, **Experto 12-15**.
 Intentos por tanda: 10, 15, 20 o 25.
 
 ### Colores (y por qué están así)

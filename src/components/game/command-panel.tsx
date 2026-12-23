@@ -31,11 +31,24 @@ export function CommandPanel({ attempt }: CommandPanelProps) {
   const bufferChips = attempt?.chips.filter((chip) => chip.group === 'buffer') ?? [];
   const confirmChips = attempt?.chips.filter((chip) => chip.group === 'confirm') ?? [];
   const isReady = attempt?.phase === 'ready';
+  const isNrs = attempt?.mode === 'nrs';
+  /** 360, media luna y super arrancan con el movimiento, no con un boton */
+  const startsWithMotion = attempt ? !attempt.needsStartButton : false;
+
+  const readyTitle = !attempt
+    ? t('game.readyTitle')
+    : isNrs
+      ? t('game.readyTitle')
+      : startsWithMotion
+        ? t('game.readyTitle.motion')
+        : t('game.readyTitle.classic');
 
   const hint = !attempt
     ? ''
     : attempt.phase === 'ready'
-      ? t('game.hint.ready')
+      ? startsWithMotion
+        ? t('game.hint.readyMotion')
+        : t('game.hint.ready')
       : attempt.phase === 'buffer'
         ? t('game.hint.buffer')
         : attempt.phase === 'waiting'
@@ -53,12 +66,14 @@ export function CommandPanel({ attempt }: CommandPanelProps) {
 
       {isReady ? (
         <div className="ready-box">
-          <div className="ready-box__title">{t('game.readyTitle')}</div>
-          <p className="ready-box__body">{t('game.readyBody')}</p>
-          <p className="ready-box__note">{t('game.readyNrs')}</p>
+          <div className="ready-box__title">{readyTitle}</div>
+          <p className="ready-box__body">
+            {startsWithMotion ? t('game.readyBody.motion') : t('game.readyBody')}
+          </p>
+          <p className="ready-box__note">{isNrs ? t('game.readyNrs') : t('game.readyClassic')}</p>
           <div className="ready-box__pulse">
             <LuGamepad2 />
-            {t('game.hint.ready')}
+            {hint}
           </div>
         </div>
       ) : (

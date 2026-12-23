@@ -7,7 +7,7 @@ import { useGameStore, COLOR_CYCLE_MS } from '../states/game-store';
 import { computeStats, useHistoryStore } from '../states/history-store';
 import { useSettingsStore } from '../states/settings-store';
 import { HIT_COLOR } from '../utils/colors';
-import type { Dir, Step } from '../utils/types';
+import type { Dir, NrsButton, Step } from '../utils/types';
 
 const pressDir = (dir: Dir) => useBufferStore.getState().pushDir(dir);
 const pressButton = (button: 1 | 2 | 3 | 4) => useBufferStore.getState().pushButton(button);
@@ -78,18 +78,85 @@ describe('motor de intentos', () => {
     });
   };
 
-  it('empieza en espera: cualquier boton arranca el intento', () => {
+  it('empieza en espera: un boton 1 o 2 arranca el intento', () => {
     startClassic();
     expect(attemptState()?.phase).toBe('ready');
 
-    pressButton(3);
+    pressButton(1);
     expect(attemptState()?.phase).toBe('buffer');
+  });
+
+  it('clasico: los botones 3 y 4 no estan activos', () => {
+    startClassic();
+
+    pressButton(3);
+    expect(attemptState()?.phase).toBe('ready');
+
+    pressButton(1);
+    expect(attemptState()?.phase).toBe('buffer');
+  });
+
+  it('clasico: shoryuken, haduken y tatsu arrancan con un boton', () => {
+    for (const commandId of ['shoryuken', 'haduken', 'tatsu']) {
+      const attempt = buildAttempt('classic', 'normal', 1, { commandId });
+      expect(attempt.needsStartButton).toBe(true);
+    }
+  });
+
+  it('clasico: 360, media luna y super arrancan con el movimiento', () => {
+    for (const commandId of ['360', 'media-luna', 'super']) {
+      const attempt = buildAttempt('classic', 'normal', 1, { commandId });
+      expect(attempt.needsStartButton).toBe(false);
+    }
+  });
+
+  it('clasico: en 360 y media luna un boton no arranca el intento', () => {
+    useGameStore.getState().startSession();
+    useGameStore.setState({
+      attempt: buildAttempt('classic', 'normal', 1, {
+        commandId: 'media-luna',
+        confirmButton: 2,
+        signalDelayMs: 500,
+        windowFrames: 20,
+      }),
+    });
+
+    pressButton(1);
+    expect(attemptState()?.phase).toBe('ready');
+  });
+
+  it('clasico: la primera direccion del movimiento inicia el intento', () => {
+    useGameStore.getState().startSession();
+    useGameStore.setState({
+      attempt: buildAttempt('classic', 'normal', 1, {
+        commandId: 'media-luna',
+        confirmButton: 2,
+        signalDelayMs: 500,
+        windowFrames: 20,
+      }),
+    });
+
+    pressDir('left');
+    expect(attemptState()?.phase).toBe('buffer');
+    expect(attemptState()?.progress).toBe(1);
+
+    pressDir('downLeft');
+    pressDir('down');
+    pressDir('downRight');
+    pressDir('right');
+    expect(attemptState()?.phase).toBe('waiting');
+
+    vi.advanceTimersByTime(500);
+    expect(attemptState()?.phase).toBe('timed');
+
+    pressButton(2);
+    expect(results()[0].status).toBe('ok');
   });
 
   it('clasico: prepara, recibe la senal azul y confirma con los frames medidos', () => {
     startClassic();
 
-    pressButton(3);
+    pressButton(1);
     pressDir('down');
     pressDir('downRight');
     pressDir('right');
@@ -121,7 +188,7 @@ describe('motor de intentos', () => {
   it('clasico: pulsar el golpe antes de la senal falla como pronto', () => {
     startClassic();
 
-    pressButton(3);
+    pressButton(1);
     pressDir('down');
     pressDir('downRight');
     pressDir('right');
@@ -134,7 +201,7 @@ describe('motor de intentos', () => {
   it('clasico: si se acaba la ventana el intento es tarde y guarda los frames', () => {
     startClassic();
 
-    pressButton(3);
+    pressButton(1);
     pressDir('down');
     pressDir('downRight');
     pressDir('right');
@@ -182,7 +249,7 @@ describe('motor de intentos', () => {
     useGameStore.getState().startSession();
     useGameStore.setState({
       attempt: buildAttempt('nrs', 'normal', 1, {
-        commandId: 'lr',
+        commandId: 'bf',
         confirm: [buttonStep(3)],
         buffer: [buttonStep(2), dirStep('left'), dirStep('right')],
         signalDelayMs: 100,
@@ -227,7 +294,7 @@ describe('motor de intentos', () => {
     expect(attemptState()?.phase).toBe('waiting');
   });
 
-  it('nrs: las secuencias y el comando son de 2 a 4 inputs', () => {
+  it('nrs: las secuencias son de 2 a 4 inputs y la confirmacion de 2 o 3', () => {
     useSettingsStore.setState({ mode: 'nrs' });
     const buffers = new Set<number>();
     const confirms = new Set<number>();
@@ -238,8 +305,8 @@ describe('motor de intentos', () => {
     }
     expect(Math.min(...buffers)).toBeGreaterThanOrEqual(2);
     expect(Math.max(...buffers)).toBeLessThanOrEqual(4);
-    expect(Math.min(...confirms)).toBeGreaterThanOrEqual(1);
-    expect(Math.max(...confirms)).toBeLessThanOrEqual(4);
+    expect(Math.min(...confirms)).toBeGreaterThanOrEqual(2);
+    expect(Math.max(...confirms)).toBeLessThanOrEqual(3);
   });
 
   it('nrs: las direcciones son atras, adelante y abajo, nunca arriba', () => {
@@ -263,26 +330,63 @@ describe('motor de intentos', () => {
     }
   });
 
-  it('nrs: los comandos son las cadenas de atras, adelante y abajo', () => {
+  it('nrs: los comandos son cadenas de dos direcciones o el doble golpe', () => {
     const ids = new Set<string>();
     for (let index = 0; index < 200; index += 1) {
       ids.add(buildAttempt('nrs', 'normal', index + 1).commandId);
     }
-    expect([...ids].sort()).toEqual(['b', 'bf', 'db', 'df', 'f', 'hit']);
+    expect([...ids].sort()).toEqual(['bf', 'db', 'df', 'hit']);
   });
 
-  it('nrs: el golpe puede ir solo, sin movimiento', () => {
-    let found = false;
-    for (let index = 0; index < 60 && !found; index += 1) {
+  it('nrs: la confirmacion siempre es una cadena', () => {
+    let motions = 0;
+    let doubles = 0;
+    for (let index = 0; index < 200; index += 1) {
       const attempt = buildAttempt('nrs', 'normal', index + 1);
       const dirs = attempt.confirm.filter((step) => step.type === 'dir');
-      if (dirs.length === 0) {
-        found = true;
-        expect(attempt.confirm.length).toBe(1);
-        expect(attempt.confirm[0].type).toBe('button');
+      const buttons = attempt.confirm.filter((step) => step.type === 'button');
+
+      if (dirs.length === 2 && buttons.length === 1) {
+        motions += 1;
+        expect(attempt.confirm[attempt.confirm.length - 1].type).toBe('button');
+      } else if (dirs.length === 0 && buttons.length === 2) {
+        doubles += 1;
+        const first = (buttons[0] as { button: NrsButton }).button;
+        const second = (buttons[1] as { button: NrsButton }).button;
+        expect(first).not.toBe(second);
+      } else {
+        throw new Error('la confirmacion de NRS tiene que ser una cadena');
       }
     }
+    expect(motions).toBeGreaterThan(0);
+    expect(doubles).toBeGreaterThan(0);
+  });
+
+  it('nrs: el doble golpe son dos botones distintos', () => {
+    let found = false;
+    for (let index = 0; index < 80 && !found; index += 1) {
+      const attempt = buildAttempt('nrs', 'normal', index + 1);
+      if (attempt.commandId !== 'hit') continue;
+      found = true;
+      expect(attempt.confirm.length).toBe(2);
+      expect(attempt.confirm.every((step) => step.type === 'button')).toBe(true);
+    }
     expect(found).toBe(true);
+  });
+
+  it('nrs: el mismo boton no se repite tres veces seguidas', () => {
+    for (let index = 0; index < 300; index += 1) {
+      const attempt = buildAttempt('nrs', 'normal', index + 1);
+      for (let position = 2; position < attempt.buffer.length; position += 1) {
+        const first = attempt.buffer[position - 2];
+        const second = attempt.buffer[position - 1];
+        const third = attempt.buffer[position];
+        if (first.type === 'button' && second.type === 'button' && third.type === 'button') {
+          const allSame = first.button === second.button && second.button === third.button;
+          expect(allSame).toBe(false);
+        }
+      }
+    }
   });
 
   it('nrs: las secuencias mezclan botones y direcciones', () => {
@@ -343,7 +447,7 @@ describe('motor de intentos', () => {
   it('una pulsacion tardia se guarda con los frames de esa pulsacion', () => {
     startClassic();
 
-    pressButton(3);
+    pressButton(1);
     pressDir('down');
     pressDir('downRight');
     pressDir('right');
@@ -362,7 +466,7 @@ describe('motor de intentos', () => {
   it('los intentos tardios cuentan en el promedio, el mejor y el peor', () => {
     startClassic();
 
-    pressButton(3);
+    pressButton(1);
     pressDir('down');
     pressDir('downRight');
     pressDir('right');
@@ -394,7 +498,7 @@ describe('motor de intentos', () => {
     startClassic();
     expect(useGameStore.getState().boxColor).toBeNull();
 
-    pressButton(3);
+    pressButton(1);
     vi.advanceTimersByTime(300);
     const noise = useGameStore.getState().boxColor;
     expect(noise).not.toBeNull();
@@ -415,7 +519,7 @@ describe('motor de intentos', () => {
 
   it('el cuadro vuelve a neutro cuando el intento termina', () => {
     startClassic();
-    pressButton(3);
+    pressButton(1);
     vi.advanceTimersByTime(300);
     expect(useGameStore.getState().boxColor).not.toBeNull();
 
@@ -431,7 +535,7 @@ describe('motor de intentos', () => {
 
   it('guarda el historial con promedio, peor y mejor', () => {
     startClassic();
-    pressButton(3);
+    pressButton(1);
     pressDir('down');
     pressDir('downRight');
     pressDir('right');
@@ -441,7 +545,7 @@ describe('motor de intentos', () => {
 
     useGameStore.getState().restartSession();
     startClassic();
-    pressButton(3);
+    pressButton(1);
     pressDir('down');
     pressDir('downRight');
     pressDir('right');

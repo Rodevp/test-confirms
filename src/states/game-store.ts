@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { toFrames } from '../utils/frames';
 import type { Difficulty } from '../utils/difficulty';
 import type { AttemptStatus, Dir, Mode, NrsButton } from '../utils/types';
-import { buildAttempt, type Attempt } from '../game/attempt';
+import { buildAttempt, CLASSIC_BUTTONS, type Attempt } from '../game/attempt';
 import { matchesDir, type DirEvent } from '../game/matching';
 import { HIT_COLOR, pickRandomColor } from '../utils/colors';
 import { useBufferStore, type BufferedInput } from './buffer-inputs';
@@ -229,6 +229,20 @@ const handleDirInput = (input: BufferedInput) => {
 
   const event = dirEvents[dirEvents.length - 1];
 
+  if (attempt.phase === 'ready') {
+    // 360, media luna y super arrancan con el movimiento: la primera
+    // direccion inicia el intento y cuenta como primer paso.
+    if (attempt.needsStartButton) return;
+    startBufferPhase();
+    const expected = attempt.buffer[0];
+    if (expected && expected.type === 'dir' && matchesDir(expected.dir, event?.dir, lastConsumedDir)) {
+      useBufferStore.getState().markUsed(input.id);
+      lastConsumedDir = event?.dir ?? null;
+      advanceBuffer();
+    }
+    return;
+  }
+
   if (attempt.phase === 'buffer') {
     const expected = attempt.buffer[attempt.progress];
     if (!expected || expected.type !== 'dir') return;
@@ -275,7 +289,13 @@ const handleButtonInput = (input: BufferedInput) => {
   if (!attempt) return;
   const button = input.button as NrsButton;
 
+  // En clasico solo estan activos los botones 1 (X) y 2 (Y)
+  if (attempt.mode === 'classic' && !CLASSIC_BUTTONS.includes(button)) return;
+
   if (attempt.phase === 'ready') {
+    // Shoryuken, haduken y tatsu arrancan con un boton; el resto, con el
+    // movimiento.
+    if (!attempt.needsStartButton) return;
     startBufferPhase();
     return;
   }

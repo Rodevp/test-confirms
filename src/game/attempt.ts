@@ -1,4 +1,10 @@
-import { CLASSIC_COMMANDS, NRS_COMMANDS, NRS_HIT, type CommandDef } from '../utils/commands';
+import {
+  CLASSIC_BUTTON_START_COMMANDS,
+  CLASSIC_COMMANDS,
+  NRS_COMMANDS,
+  NRS_HIT,
+  type CommandDef,
+} from '../utils/commands';
 import { getDifficulty, type Difficulty } from '../utils/difficulty';
 import type { Dir, Mode, NrsButton, Step } from '../utils/types';
 
@@ -22,6 +28,11 @@ export interface Attempt {
   readonly buffer: Step[];
   /** Secuencia de confirmacion: direccion(es) + golpe */
   readonly confirm: Step[];
+  /**
+   * true si el intento arranca con un boton. false cuando arranca con el
+   * movimiento (360, media luna y super en clasico).
+   */
+  readonly needsStartButton: boolean;
   readonly windowFrames: number;
   readonly signalDelayMs: number;
   progress: number;
@@ -36,6 +47,7 @@ export interface AttemptOptions {
   readonly confirmButton?: NrsButton;
   readonly confirm?: Step[];
   readonly buffer?: Step[];
+  readonly needsStartButton?: boolean;
   readonly windowFrames?: number;
   readonly signalDelayMs?: number;
 }
@@ -66,7 +78,7 @@ const pickCommandId = (mode: Mode): string => {
   return pool[Math.floor(Math.random() * pool.length)].id;
 };
 
-/** En NRS el golpe a veces va solo, sin direccion */
+/** En NRS la confirmacion a veces es el doble golpe, sin movimiento */
 const pickNrsCommandId = (): string =>
   Math.random() < 0.3 ? NRS_HIT.id : pickCommandId('nrs');
 
@@ -79,7 +91,8 @@ const classicBuffer = (command: CommandDef): Step[] =>
 /**
  * Secuencia de NRS: 2 a 4 inputs mezclando botones y direcciones
  * (por ejemplo "atras + 1", "1, 1" o "2, 2"). Un "abajo" nunca va justo
- * antes de un boton.
+ * antes de un boton y el mismo boton nunca se repite tres veces seguidas,
+ * como en el juego.
  */
 const nrsBuffer = (): Step[] => {
   const length =
@@ -88,30 +101,32 @@ const nrsBuffer = (): Step[] => {
   const steps: Step[] = [];
   for (let index = 0; index < length; index += 1) {
     const previous = steps[index - 1];
+    const beforePrevious = steps[index - 2];
     const previousIsDown = previous?.type === 'dir' && previous.dir === 'down';
-    const useButton = !previousIsDown && Math.random() < 0.5;
+    const repeatsButton =
+      previous?.type === 'button' &&
+      beforePrevious?.type === 'button' &&
+      previous.button === beforePrevious.button;
+    const useButton = !previousIsDown && !repeatsButton && Math.random() < 0.5;
     steps.push(useButton ? buttonStep(pickButton()) : dirStep(pickDir()));
   }
   return steps;
 };
 
 /**
- * Confirmacion de NRS: la cadena (atras, adelante, abajo o sus
- * combinaciones) + el golpe, o solo el golpe.
+ * Confirmacion de NRS: siempre una cadena. O el movimiento de dos teclas
+ * mas el golpe (por ejemplo ↓→ 1), o el doble golpe (dos botones como 2 3).
+ * Nunca una direccion suelta ni un boton suelto.
  */
 const nrsConfirm = (command: CommandDef, hitButton: NrsButton): Step[] => {
   const motion = command.steps
     .filter((step) => step.type === 'dir')
     .map((step) => dirStep((step as { dir: Dir }).dir));
 
-  const hit: Step[] = [buttonStep(hitButton)];
-  if (motion.length === 1 && Math.random() < 0.2) {
-    let second = pickButton();
-    while (second === hitButton) second = pickButton();
-    hit.push(buttonStep(second));
-  }
+  if (motion.length > 0) return [...motion, buttonStep(hitButton)];
 
-  return [...motion, ...hit];
+  const others = NRS_BUTTONS.filter((button) => button !== hitButton);
+  return [buttonStep(hitButton), buttonStep(pickButton(others))];
 };
 
 const chipOf = (step: Step, group: 'buffer' | 'confirm', index: number): CommandChip => {
@@ -152,6 +167,10 @@ export const buildAttempt = (
     ...confirm.map((step, index) => chipOf(step, 'confirm', index)),
   ];
 
+  const needsStartButton =
+    options.needsStartButton ??
+    (mode === 'nrs' ? true : CLASSIC_BUTTON_START_COMMANDS.includes(commandId));
+
   const signalDelayMs =
     options.signalDelayMs ??
     (mode === 'classic'
@@ -166,6 +185,7 @@ export const buildAttempt = (
     chips,
     buffer,
     confirm,
+    needsStartButton,
     windowFrames,
     signalDelayMs,
     progress: 0,

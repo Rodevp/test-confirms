@@ -53,19 +53,28 @@ export const CLASSIC_COMMANDS: CommandDef[] = [
 ];
 
 /**
- * Comandos NRS: cadenas construidas solo con atras, adelante y abajo (y sus
- * combinaciones). Arriba no es un movimiento, asi que nunca aparece.
+ * Comandos NRS: la confirmacion siempre es una cadena. Una direccion suelta
+ * (atras o adelante) no es un movimiento, asi que nunca va sola.
  */
 export const NRS_COMMANDS: CommandDef[] = [
-  { id: 'b', name: '←', steps: [dir('left')] },
-  { id: 'f', name: '→', steps: [dir('right')] },
   { id: 'df', name: '↓→', steps: [dir('down'), dir('right')] },
   { id: 'db', name: '↓←', steps: [dir('down'), dir('left')] },
   { id: 'bf', name: '←→', steps: [dir('left'), dir('right')] },
 ];
 
-/** NRS: golpe sin direccion (boton suelto) */
-export const NRS_HIT: CommandDef = { id: 'hit', name: 'golpe', steps: [] };
+/** NRS: confirmacion con doble golpe (dos botones) */
+export const NRS_HIT: CommandDef = { id: 'hit', name: 'doble golpe', steps: [] };
+
+/**
+ * En clasico estos comandos arrancan con un boton (1 o 2) y luego el
+ * movimiento. Los motions largos (360, media luna y super) arrancan
+ * directamente con el movimiento, sin boton previo.
+ */
+export const CLASSIC_BUTTON_START_COMMANDS: readonly string[] = [
+  'shoryuken',
+  'haduken',
+  'tatsu',
+];
 
 export const stepLabel = (step: Step): string => {
   if (step.type === 'dir') return DIR_GLYPH[step.dir];
