@@ -44,9 +44,16 @@ export function ResultsPanel() {
             <span className="result-row__index">{result.attemptNumber}</span>
             <span className="result-row__command">{command(result.commandId)}</span>
             <span className={`result-row__value result-row__value--${result.status}`}>
-              {result.status === 'ok' && result.frames !== null
-                ? `${formatFrames(result.frames)}f`
-                : t(STATUS_KEY[result.status as Exclude<AttemptStatus, 'ok'>])}
+              {result.frames !== null ? (
+                <>
+                  {result.status === 'tarde' && (
+                    <span className="result-row__flag">{t('results.status.tarde')}</span>
+                  )}
+                  {formatFrames(result.frames)}f
+                </>
+              ) : (
+                t(STATUS_KEY[result.status as Exclude<AttemptStatus, 'ok'>])
+              )}
             </span>
           </div>
         ))}

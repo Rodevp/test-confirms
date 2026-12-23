@@ -22,6 +22,9 @@ export function SessionHud() {
   const framesLeft =
     attempt && attempt.phase === 'timed' ? attempt.windowFrames - elapsed : null;
 
+  // La ventana ya se cerro: se muestran los frames consumidos, en rojo
+  const late = attempt?.phase === 'timed' && elapsed > attempt.windowFrames;
+
   return (
     <div className="card game-hud">
       <span className="hud-pill">
@@ -40,19 +43,23 @@ export function SessionHud() {
         <strong>{difficulty ? difficultyLabel(difficulty.id) : '—'}</strong>
       </span>
 
-      <span className="hud-pill hud-pill--frames">
+      <span className={`hud-pill hud-pill--frames ${late ? 'hud-pill--frames--late' : ''}`}>
         {t('game.frames')}{' '}
         <strong>
-          {framesLeft !== null ? framesLeft.toFixed(1) : (attempt?.windowFrames ?? '—')}
+          {late
+            ? elapsed.toFixed(1)
+            : framesLeft !== null
+              ? framesLeft.toFixed(1)
+              : (attempt?.windowFrames ?? '—')}
         </strong>
       </span>
 
       <span
-        className={`hud-phase ${phase === 'timed' ? 'hud-phase--timed' : ''} ${
-          phase === 'done' ? 'hud-phase--done' : ''
-        }`}
+        className={`hud-phase ${phase === 'timed' && !late ? 'hud-phase--timed' : ''} ${
+          late ? 'hud-phase--late' : ''
+        } ${phase === 'done' ? 'hud-phase--done' : ''}`}
       >
-        {t(PHASE_KEY[phase])}
+        {late ? t('game.phase.late') : t(PHASE_KEY[phase])}
       </span>
     </div>
   );

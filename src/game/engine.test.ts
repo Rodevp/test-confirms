@@ -4,7 +4,7 @@ import { matchesDir } from './matching';
 import { CLASSIC_COMMANDS } from '../utils/commands';
 import { useBufferStore } from '../states/buffer-inputs';
 import { useGameStore, COLOR_CYCLE_MS } from '../states/game-store';
-import { useHistoryStore } from '../states/history-store';
+import { computeStats, useHistoryStore } from '../states/history-store';
 import { useSettingsStore } from '../states/settings-store';
 import { HIT_COLOR } from '../utils/colors';
 import type { Dir, Step } from '../utils/types';
@@ -110,9 +110,10 @@ describe('motor de intentos', () => {
     useGameStore.getState().startSession();
     const confirms = new Set<number>();
     for (let index = 0; index < 60; index += 1) {
-      confirms.add(
-        buildAttempt('classic', 'normal', index + 1, { commandId: 'haduken' }).confirm,
-      );
+      const attempt = buildAttempt('classic', 'normal', index + 1, { commandId: 'haduken' });
+      attempt.confirm.forEach((step) => {
+        if (step.type === 'button') confirms.add(step.button);
+      });
     }
     expect([...confirms].sort()).toEqual([1, 2]);
   });
@@ -130,7 +131,7 @@ describe('motor de intentos', () => {
     expect(results()[0].status).toBe('pronto');
   });
 
-  it('clasico: si se acaba la ventana el intento es tarde', () => {
+  it('clasico: si se acaba la ventana el intento es tarde y guarda los frames', () => {
     startClassic();
 
     pressButton(3);
@@ -140,8 +141,11 @@ describe('motor de intentos', () => {
     vi.advanceTimersByTime(500);
     expect(attemptState()?.phase).toBe('timed');
 
-    vi.advanceTimersByTime(20 * 16.67 + 60);
-    expect(results()[0].status).toBe('tarde');
+    vi.advanceTimersByTime(20 * 16.67 + 60 + 1100);
+    const result = results()[0];
+    expect(result.status).toBe('tarde');
+    expect(result.frames).not.toBeNull();
+    expect(result.frames as number).toBeGreaterThan(20);
   });
 
   it('nrs: los frames se miden en la ultima pulsacion, el resto de la secuencia es buffer', () => {
@@ -150,7 +154,7 @@ describe('motor de intentos', () => {
     useGameStore.setState({
       attempt: buildAttempt('nrs', 'normal', 1, {
         commandId: 'db',
-        confirmButton: 2,
+        confirm: [buttonStep(2)],
         buffer: [buttonStep(1), buttonStep(3)],
         signalDelayMs: 100,
         windowFrames: 20,
@@ -179,7 +183,7 @@ describe('motor de intentos', () => {
     useGameStore.setState({
       attempt: buildAttempt('nrs', 'normal', 1, {
         commandId: 'lr',
-        confirmButton: 3,
+        confirm: [buttonStep(3)],
         buffer: [buttonStep(2), dirStep('left'), dirStep('right')],
         signalDelayMs: 100,
         windowFrames: 20,
@@ -204,7 +208,7 @@ describe('motor de intentos', () => {
     useGameStore.setState({
       attempt: buildAttempt('nrs', 'normal', 1, {
         commandId: 'db',
-        confirmButton: 2,
+        confirm: [buttonStep(2)],
         buffer: [buttonStep(1), buttonStep(3)],
         signalDelayMs: 100,
         windowFrames: 20,
@@ -223,14 +227,110 @@ describe('motor de intentos', () => {
     expect(attemptState()?.phase).toBe('waiting');
   });
 
-  it('nrs: las secuencias no superan los 10 inputs', () => {
+  it('nrs: las secuencias y el comando son de 2 a 4 inputs', () => {
     useSettingsStore.setState({ mode: 'nrs' });
-    const lengths = new Set<number>();
+    const buffers = new Set<number>();
+    const confirms = new Set<number>();
     for (let index = 0; index < 80; index += 1) {
       const attempt = buildAttempt('nrs', 'normal', index + 1);
-      lengths.add(attempt.buffer.length + 1);
+      buffers.add(attempt.buffer.length);
+      confirms.add(attempt.confirm.length);
     }
-    expect(Math.max(...lengths)).toBeLessThanOrEqual(10);
+    expect(Math.min(...buffers)).toBeGreaterThanOrEqual(2);
+    expect(Math.max(...buffers)).toBeLessThanOrEqual(4);
+    expect(Math.min(...confirms)).toBeGreaterThanOrEqual(2);
+    expect(Math.max(...confirms)).toBeLessThanOrEqual(4);
+  });
+
+  it('nrs: las secuencias mezclan botones y direcciones', () => {
+    let withButton = 0;
+    let withDir = 0;
+    for (let index = 0; index < 40; index += 1) {
+      const attempt = buildAttempt('nrs', 'normal', index + 1);
+      if (attempt.buffer.some((step) => step.type === 'button')) withButton += 1;
+      if (attempt.buffer.some((step) => step.type === 'dir')) withDir += 1;
+    }
+    expect(withButton).toBeGreaterThan(0);
+    expect(withDir).toBeGreaterThan(0);
+  });
+
+  it('nrs: la confirmacion es el comando (direccion) mas el golpe', () => {
+    const attempt = buildAttempt('nrs', 'normal', 1, { commandId: 'db', confirmButton: 3 });
+    const dirs = attempt.confirm
+      .filter((step) => step.type === 'dir')
+      .map((step) => (step as { dir: Dir }).dir);
+    expect(dirs).toEqual(['down', 'left']);
+    expect(attempt.confirm[attempt.confirm.length - 1]).toEqual({ type: 'button', button: 3 });
+  });
+
+  it('nrs: el comando se confirma con direccion + golpe y se mide en la ultima pulsacion', () => {
+    useSettingsStore.setState({ mode: 'nrs' });
+    useGameStore.getState().startSession();
+    useGameStore.setState({
+      attempt: buildAttempt('nrs', 'normal', 1, {
+        commandId: 'db',
+        buffer: [buttonStep(1), buttonStep(3)],
+        confirm: [dirStep('down'), dirStep('left'), buttonStep(2)],
+        signalDelayMs: 100,
+        windowFrames: 20,
+      }),
+    });
+
+    pressButton(4);
+    pressButton(1);
+    pressButton(3);
+    expect(attemptState()?.phase).toBe('waiting');
+
+    vi.advanceTimersByTime(100);
+    expect(attemptState()?.phase).toBe('timed');
+
+    vi.advanceTimersByTime(50);
+    pressDir('down');
+    expect(attemptState()?.confirmProgress).toBe(1);
+
+    pressDir('left');
+    expect(attemptState()?.confirmProgress).toBe(2);
+
+    pressButton(2);
+    const result = results()[0];
+    expect(result.status).toBe('ok');
+    expect(result.frames).toBeCloseTo(3, 1);
+  });
+
+  it('una pulsacion tardia se guarda con los frames de esa pulsacion', () => {
+    startClassic();
+
+    pressButton(3);
+    pressDir('down');
+    pressDir('downRight');
+    pressDir('right');
+    vi.advanceTimersByTime(500);
+    vi.advanceTimersByTime(20 * 16.67 + 60);
+    vi.advanceTimersByTime(300);
+
+    pressButton(1);
+
+    const result = results()[0];
+    expect(result.status).toBe('tarde');
+    expect(result.frames).not.toBeNull();
+    expect(result.frames as number).toBeGreaterThan(20);
+  });
+
+  it('los intentos tardios cuentan en el promedio, el mejor y el peor', () => {
+    startClassic();
+
+    pressButton(3);
+    pressDir('down');
+    pressDir('downRight');
+    pressDir('right');
+    vi.advanceTimersByTime(500);
+    vi.advanceTimersByTime(20 * 16.67 + 60 + 1100);
+
+    const stats = computeStats(results());
+    expect(stats.average).not.toBeNull();
+    expect(stats.best).not.toBeNull();
+    expect(stats.worst).toBeGreaterThanOrEqual(stats.best as number);
+    expect(stats.worst).toBeGreaterThan(20);
   });
 
   it('el comando mostrado corresponde a los pasos del buffer', () => {

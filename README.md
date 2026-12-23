@@ -36,14 +36,19 @@ Cada intento tiene una **preparación** (sin cronometrar) y una **confirmación*
    guarda y no penaliza.
    - **clásico**: las direcciones del comando (shoryuken, haduken, tatsu, 360, media luna, super). El
      golpe de confirmación solo puede ser el **botón 1 (X) o el 2 (Y)**.
-   - **NRS**: la secuencia, que mezcla botones (1, 2, 3, 4) y dirección. Puede ser corta (solo
-     botones) o larga, hasta **10 inputs** en total.
+   - **NRS**: una **secuencia corta de 2 a 4 inputs** que mezcla botones (1, 2, 3, 4) y dirección
+     (por ejemplo `⬅️ + 1`, `1, 1`, `2, 2`).
 3. **Señal azul**: cuando el **cuadro de señal** se pone **azul normal** arranca la ventana de
    confirmación. El azul nunca es relleno: solo el hit.
-4. **Frames**: se miden de la señal azul hasta la **última pulsación** de la secuencia. En NRS el resto
-   de la secuencia es buffer, así que no cuenta: si la secuencia es `1,3` y el siguiente es `2`, se
-   evalúa cuánto demoraste en pulsar `2`. Igual con ejercicios tipo `2, ←→ 3`.
-   Pulsar antes de la señal es **PRONTO**, pasarse es **TARDE**.
+4. **Confirmación** (dentro de la ventana):
+   - **clásico**: pulsas el botón de golpe (1 o 2).
+   - **NRS**: ejecutas el **comando = dirección + golpe**, por ejemplo `⬇️➡️ 2` (o un golpe doble
+     `3, 4`). Son 2 a 4 inputs en total.
+5. **Frames**: se miden de la señal azul hasta la **última pulsación** de la confirmación. El resto de la
+   secuencia es buffer, así que no cuenta: si la secuencia es `1,3` y el siguiente es `2`, se evalúa
+   cuánto demoraste en pulsar `2`. Igual con ejercicios tipo `2, ←→ 3`.
+   Pulsar antes de la señal es **PRONTO**; pasarse es **TARDE**, y en ese caso **se guardan los frames
+   igualmente** (se ven en rojo) para que cuenten en el promedio, el mejor (mínimo) y el peor (máximo).
 
 Ventanas por dificultad (frames a 60 fps): **Normal 18-22**, **Competitivo 15-18**, **Experto 12-15**.
 Intentos por tanda: 10, 15, 20 o 25.
@@ -96,3 +101,7 @@ componentes son funciones puras de presentación. Los `useEffect` solo aparecen 
 
 Los intentos se guardan en `localStorage` (`test-reactions.history`). El panel de historial muestra el
 promedio, el peor frame (máximo) y el mejor frame (mínimo) de la tanda y del historial guardado.
+
+Los intentos **tardíos también entran en esas estadísticas**: guardan los frames que gastaste (se ven
+en rojo en el historial) y cuentan para el promedio, el peor y el mejor. Solo se quedan fuera los
+intentos sin medir (pronto o sin preparar).

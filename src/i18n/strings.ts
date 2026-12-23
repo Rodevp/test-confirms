@@ -12,7 +12,7 @@ export const es = {
   'menu.classic': 'clásico',
   'menu.classicDesc': 'shoryuken, haduken, tatsu, 360, media luna y super',
   'menu.nrs': 'nrs',
-  'menu.nrsDesc': 'secuencias bufferizadas de hasta 10 inputs y comando de dirección + golpe',
+  'menu.nrsDesc': 'secuencias bufferizadas de 2 a 4 inputs y comando de dirección + golpe',
   'menu.difficulty': 'dificultad',
   'menu.attempts': 'intentos',
   'menu.start': 'comenzar',
@@ -30,6 +30,7 @@ export const es = {
   'game.phase.buffer': 'preparación',
   'game.phase.waiting': 'espera la señal azul',
   'game.phase.timed': 'confirma ya',
+  'game.phase.late': 'te pasaste',
   'game.phase.done': 'intento cerrado',
 
   'game.preparation': 'preparación (direcciones)',
@@ -51,7 +52,7 @@ export const es = {
   'game.hint.ready': 'presiona cualquier botón para empezar el intento',
   'game.hint.buffer': 'introduce la secuencia en orden: el resto queda en buffer',
   'game.hint.waiting': 'preparado: vigila el cuadro de señal, espera el azul',
-  'game.hint.timed': 'señal azul en el cuadro: confirma el golpe dentro de la ventana',
+  'game.hint.timed': 'señal azul en el cuadro: confirma dentro de la ventana',
   'game.hint.done': 'intento cerrado',
 
   'game.inputs': 'inputs presionados',
@@ -87,13 +88,13 @@ export const es = {
     'El cuadro de señal va aparte de los comandos: los comandos se muestran neutros y lo único que cambia de color es ese cuadro, que va variando como las muchas cosas que pasan en una pelea. A mayor dificultad el color cambia más rápido.',
   'rules.r2.title': 'prepara la entrada (se puede bufferizar)',
   'rules.r2.body':
-    'Antes de la señal azul ejecutas la parte bufferizada: en clásico las direcciones del comando, en NRS la secuencia de botones y direcciones. Puedes adelantarla, el juego la guarda.',
+    'Antes de la señal azul ejecutas la parte bufferizada: en clásico las direcciones del comando, en NRS una secuencia corta de 2 a 4 inputs que mezcla botones y direcciones (por ejemplo izquierda + 1, 1, 1 o 2, 2). Puedes adelantarla, el juego la guarda.',
   'rules.r3.title': 'el azul normal es el hit',
   'rules.r3.body':
-    'Cuando el cuadro de señal se pone azul normal empieza la ventana de confirmación: pulsa ese botón dentro de la ventana. El azul nunca es relleno, solo el hit. El input que debes confirmar aparece en verde claro.',
+    'Cuando el cuadro de señal se pone azul normal empieza la ventana de confirmación: en NRS ejecutas el comando (dirección + golpe, como ⬇️➡️ 2) y en clásico pulsas el botón de golpe. El azul nunca es relleno, solo el hit. El input que debes confirmar aparece en verde claro.',
   'rules.r4.title': 'se mide en frames',
   'rules.r4.body':
-    'En NRS los frames se cuentan desde la señal azul hasta la última pulsación de la secuencia, el resto de la secuencia es buffer y no penaliza. El historial muestra el promedio, el peor (máximo) y el mejor (mínimo).',
+    'Los frames se cuentan desde la señal azul hasta la última pulsación de la confirmación: el resto de la secuencia es buffer y no penaliza. Si te pasas de la ventana se guardan los frames igual, en rojo, y también entran en el promedio, el peor (máximo) y el mejor (mínimo).',
   'rules.classicCommands': 'comandos clásicos',
   'rules.nrsCommands': 'comandos NRS',
   'rules.window': 'ventana de confirmación',
@@ -128,7 +129,7 @@ export const en: Record<StringKey, string> = {
   'menu.classic': 'classic',
   'menu.classicDesc': 'shoryuken, haduken, tatsu, 360, half moon and super',
   'menu.nrs': 'nrs',
-  'menu.nrsDesc': 'buffered sequences of up to 10 inputs plus a direction + hit command',
+  'menu.nrsDesc': 'buffered sequences of 2 to 4 inputs plus a direction + hit command',
   'menu.difficulty': 'difficulty',
   'menu.attempts': 'attempts',
   'menu.start': 'start',
@@ -146,6 +147,7 @@ export const en: Record<StringKey, string> = {
   'game.phase.buffer': 'preparation',
   'game.phase.waiting': 'wait for the blue signal',
   'game.phase.timed': 'confirm now',
+  'game.phase.late': 'too late',
   'game.phase.done': 'attempt closed',
 
   'game.preparation': 'preparation (directions)',
@@ -167,7 +169,7 @@ export const en: Record<StringKey, string> = {
   'game.hint.ready': 'press any button to start the attempt',
   'game.hint.buffer': 'enter the sequence in order: the rest stays buffered',
   'game.hint.waiting': 'ready: watch the signal box and wait for the blue',
-  'game.hint.timed': 'blue signal on the box: confirm the hit inside the window',
+  'game.hint.timed': 'blue signal on the box: confirm inside the window',
   'game.hint.done': 'attempt closed',
 
   'game.inputs': 'pressed inputs',
@@ -203,13 +205,13 @@ export const en: Record<StringKey, string> = {
     'The signal box sits apart from the commands: the commands are shown neutral and the only thing that changes color is that box, which varies like all the things happening in a fight. At a higher difficulty the color changes faster.',
   'rules.r2.title': 'prepare the input (it can be buffered)',
   'rules.r2.body':
-    'Before the blue signal you execute the buffered part: the command directions in classic, the button and direction sequence in NRS. You can enter it early, the game keeps it.',
+    'Before the blue signal you execute the buffered part: the command directions in classic, in NRS a short sequence of 2 to 4 inputs mixing buttons and directions (like left + 1, 1, 1 or 2, 2). You can enter it early, the game keeps it.',
   'rules.r3.title': 'normal blue is the hit',
   'rules.r3.body':
-    'When the signal box turns normal blue the confirmation window opens: hit that button inside the window. Blue is never filler, only the hit. The input you have to confirm shows up in light green.',
+    'When the signal box turns normal blue the confirmation window opens: in NRS you execute the command (direction + hit, like ⬇️➡️ 2) and in classic you hit the hit button. Blue is never filler, only the hit. The input you have to confirm shows up in light green.',
   'rules.r4.title': 'measured in frames',
   'rules.r4.body':
-    'In NRS the frames are counted from the blue signal to the last press of the sequence, the rest of the sequence is buffer and does not penalize. The history shows the average, the worst (max) and the best (min).',
+    'Frames are counted from the blue signal to the last press of the confirmation: the rest of the sequence is buffer and does not penalize. If you go over the window the frames are saved anyway, in red, and they also count for the average, the worst (max) and the best (min).',
   'rules.classicCommands': 'classic commands',
   'rules.nrsCommands': 'NRS commands',
   'rules.window': 'confirmation window',

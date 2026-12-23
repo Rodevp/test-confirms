@@ -39,7 +39,7 @@ export function GameRoute() {
     );
   }
 
-  const valid = results.filter((result) => result.status === 'ok' && result.frames !== null);
+  const valid = results.filter((result) => result.frames !== null);
   const average =
     valid.length > 0
       ? valid.reduce((sum, result) => sum + (result.frames ?? 0), 0) / valid.length

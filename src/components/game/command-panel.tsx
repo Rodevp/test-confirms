@@ -15,7 +15,10 @@ const chipState = (attempt: Attempt, chip: CommandChip): ChipState => {
     if (chip.index === attempt.progress) return 'pending';
     return 'idle';
   }
-  return attempt.phase === 'timed' ? 'target' : 'idle';
+  if (attempt.phase !== 'timed') return 'idle';
+  if (chip.index < attempt.confirmProgress) return 'done';
+  if (chip.index === attempt.confirmProgress) return 'target';
+  return 'idle';
 };
 
 /**

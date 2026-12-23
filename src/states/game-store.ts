@@ -24,7 +24,7 @@ interface GameState {
   results: AttemptResult[];
   elapsedFrames: number;
   running: boolean;
-  /** Color actual del cuadro central: null cuando esta neutro */
+  /** Color actual del cuadro de senal: null cuando esta neutro */
   boxColor: string | null;
   startSession: () => void;
   stopSession: () => void;
@@ -33,6 +33,8 @@ interface GameState {
 
 const BUFFER_TIMEOUT_MS = 15000;
 const NEXT_ATTEMPT_DELAY_MS = 1500;
+/** Margen para registrar una pulsacion tardia con sus frames */
+const LATE_GRACE_MS = 1000;
 
 /** Ritmo con el que el cuadro va cambiando de color (ms por cambio) */
 export const COLOR_CYCLE_MS: Record<Difficulty, number> = {
@@ -47,7 +49,9 @@ let signalTimer = 0;
 let nextTimer = 0;
 let attemptTimer = 0;
 let colorTimer = 0;
+let lateTimer = 0;
 let rafId = 0;
+let expired = false;
 
 const stopColorCycling = () => {
   window.clearTimeout(colorTimer);
@@ -67,15 +71,18 @@ const startColorCycling = (difficulty: Difficulty) => {
 const resetEngine = () => {
   dirEvents = [];
   lastConsumedDir = null;
+  expired = false;
   window.clearTimeout(signalTimer);
   window.clearTimeout(nextTimer);
   window.clearTimeout(attemptTimer);
+  window.clearTimeout(lateTimer);
   stopColorCycling();
   if (rafId) window.cancelAnimationFrame(rafId);
   rafId = 0;
   signalTimer = 0;
   nextTimer = 0;
   attemptTimer = 0;
+  lateTimer = 0;
 };
 
 const armSignal = () => {
@@ -85,6 +92,7 @@ const armSignal = () => {
     const current = useGameStore.getState().attempt;
     if (!current || current.phase !== 'waiting') return;
     stopColorCycling();
+    lastConsumedDir = null;
     useGameStore.setState({
       attempt: { ...current, phase: 'timed', signalAt: performance.now() },
       elapsedFrames: 0,
@@ -102,10 +110,20 @@ const tick = () => {
   }
   const elapsed = toFrames(performance.now() - attempt.signalAt);
   useGameStore.setState({ elapsedFrames: elapsed });
-  if (elapsed > attempt.windowFrames) {
-    finishAttempt('tarde', elapsed);
-    return;
+
+  if (elapsed > attempt.windowFrames && !expired) {
+    // La ventana se cerro: el azul se apaga pero el intento sigue abierto
+    // un margen para registrar la pulsacion tardia con sus frames.
+    expired = true;
+    useGameStore.setState({ boxColor: null });
+    lateTimer = window.setTimeout(() => {
+      const current = useGameStore.getState().attempt;
+      if (current && current.phase === 'timed') {
+        finishAttempt('tarde', useGameStore.getState().elapsedFrames);
+      }
+    }, LATE_GRACE_MS);
   }
+
   rafId = window.requestAnimationFrame(tick);
 };
 
@@ -117,9 +135,11 @@ const finishAttempt = (status: AttemptStatus, frames: number | null) => {
 
   window.clearTimeout(signalTimer);
   window.clearTimeout(attemptTimer);
+  window.clearTimeout(lateTimer);
   stopColorCycling();
   if (rafId) window.cancelAnimationFrame(rafId);
   rafId = 0;
+  lateTimer = 0;
 
   const result: AttemptResult = {
     id: attempt.id,
@@ -166,6 +186,18 @@ const advanceBuffer = (by = 1) => {
   }
 };
 
+/** Avanza la confirmacion; si era el ultimo paso cierra el intento */
+const advanceConfirm = (frames: number | null = null) => {
+  const attempt = useGameStore.getState().attempt;
+  if (!attempt) return;
+  const next = attempt.confirmProgress + 1;
+  if (next >= attempt.confirm.length) {
+    finishAttempt('ok', frames ?? 0);
+    return;
+  }
+  useGameStore.setState({ attempt: { ...attempt, confirmProgress: next } });
+};
+
 const startBufferPhase = () => {
   const attempt = useGameStore.getState().attempt;
   const session = useGameStore.getState().session;
@@ -185,27 +217,57 @@ const startBufferPhase = () => {
   }
 };
 
+/** El input recibido sirve como primer paso de la confirmacion */
+const matchesFirstConfirm = (attempt: Attempt, event: DirEvent | undefined): boolean => {
+  const first = attempt.confirm[0];
+  if (!first || first.type !== 'dir') return false;
+  return matchesDir(first.dir, event?.dir, lastConsumedDir);
+};
+
 const handleDirInput = (input: BufferedInput) => {
   const attempt = useGameStore.getState().attempt;
   if (!attempt) return;
-  if (attempt.phase !== 'buffer') return;
-
-  const expected = attempt.buffer[attempt.progress];
-  if (!expected || expected.type !== 'dir') return;
 
   const event = dirEvents[dirEvents.length - 1];
-  if (matchesDir(expected.dir, event?.dir, lastConsumedDir)) {
-    useBufferStore.getState().markUsed(input.id);
-    lastConsumedDir = event?.dir ?? null;
-    advanceBuffer();
+
+  if (attempt.phase === 'buffer') {
+    const expected = attempt.buffer[attempt.progress];
+    if (!expected || expected.type !== 'dir') return;
+
+    if (matchesDir(expected.dir, event?.dir, lastConsumedDir)) {
+      useBufferStore.getState().markUsed(input.id);
+      lastConsumedDir = event?.dir ?? null;
+      advanceBuffer();
+      return;
+    }
+
+    const next = attempt.buffer[attempt.progress + 1];
+    if (next && next.type === 'dir' && matchesDir(next.dir, event?.dir, lastConsumedDir)) {
+      useBufferStore.getState().markUsed(input.id);
+      lastConsumedDir = event?.dir ?? null;
+      advanceBuffer(2);
+    }
     return;
   }
 
-  const next = attempt.buffer[attempt.progress + 1];
-  if (next && next.type === 'dir' && matchesDir(next.dir, event?.dir, lastConsumedDir)) {
+  if (attempt.phase === 'waiting') {
+    if (matchesFirstConfirm(attempt, event)) finishAttempt('pronto', null);
+    return;
+  }
+
+  if (attempt.phase === 'timed') {
+    const expected = attempt.confirm[attempt.confirmProgress];
+    if (!expected || expected.type !== 'dir') return;
+    if (!matchesDir(expected.dir, event?.dir, lastConsumedDir)) return;
+
     useBufferStore.getState().markUsed(input.id);
     lastConsumedDir = event?.dir ?? null;
-    advanceBuffer(2);
+    const elapsed = attempt.signalAt === null ? 0 : toFrames(input.at - attempt.signalAt);
+    if (elapsed > attempt.windowFrames) {
+      finishAttempt('tarde', elapsed);
+      return;
+    }
+    advanceConfirm(elapsed);
   }
 };
 
@@ -232,15 +294,24 @@ const handleButtonInput = (input: BufferedInput) => {
   }
 
   if (attempt.phase === 'waiting') {
-    if (button === attempt.confirm) finishAttempt('pronto', null);
+    const first = attempt.confirm[0];
+    if (first && first.type === 'button' && first.button === button) finishAttempt('pronto', null);
     return;
   }
 
   if (attempt.phase === 'timed') {
-    if (button !== attempt.confirm) return;
+    const expected = attempt.confirm[attempt.confirmProgress];
+    if (!expected || expected.type !== 'button') return;
+    if (expected.button !== button) return;
+
     useBufferStore.getState().markUsed(input.id);
     const elapsed = attempt.signalAt === null ? 0 : toFrames(input.at - attempt.signalAt);
-    finishAttempt('ok', elapsed);
+    if (elapsed > attempt.windowFrames) {
+      // Llego tarde: se guardan los frames de la pulsacion
+      finishAttempt('tarde', elapsed);
+      return;
+    }
+    advanceConfirm(elapsed);
   }
 };
 
