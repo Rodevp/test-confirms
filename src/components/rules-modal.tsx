@@ -93,7 +93,7 @@ export function RulesModal({ onClose }: RulesModalProps) {
             <tbody>
               {NRS_COMMANDS.map((command) => (
                 <tr key={command.id}>
-                  <td>{command.id}</td>
+                  <td>{command.name}</td>
                   <td>
                     + golpe ({Object.entries(BUTTON_LETTER).map(([number, letter]) => `${number}:${letter}`).join(' ')})
                   </td>

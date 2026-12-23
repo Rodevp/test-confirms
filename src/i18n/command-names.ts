@@ -9,8 +9,10 @@ export const COMMAND_NAMES: Record<string, Record<Language, string>> = {
   super: { es: 'Super', en: 'Super' },
   df: { es: '↓→', en: '↓→' },
   db: { es: '↓←', en: '↓←' },
-  lr: { es: '←→', en: '←→' },
-  ldr: { es: '←↓→', en: '←↓→' },
+  bf: { es: '←→', en: '←→' },
+  f: { es: '→', en: '→' },
+  b: { es: '←', en: '←' },
+  hit: { es: 'golpe', en: 'hit' },
 };
 
 export const commandName = (id: string, language: Language): string =>

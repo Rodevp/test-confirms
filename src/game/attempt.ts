@@ -1,4 +1,4 @@
-import { CLASSIC_COMMANDS, NRS_COMMANDS, type CommandDef } from '../utils/commands';
+import { CLASSIC_COMMANDS, NRS_COMMANDS, NRS_HIT, type CommandDef } from '../utils/commands';
 import { getDifficulty, type Difficulty } from '../utils/difficulty';
 import type { Dir, Mode, NrsButton, Step } from '../utils/types';
 
@@ -53,15 +53,22 @@ export const MAX_SEQUENCE_INPUTS = 4;
 export const pickButton = (pool: NrsButton[] = NRS_BUTTONS): NrsButton =>
   pool[Math.floor(Math.random() * pool.length)];
 
-/** En el buffer de NRS solo direcciones cardinales: cada input es una tecla */
-const DIRS: Dir[] = ['up', 'down', 'left', 'right'];
+/**
+ * Direcciones de NRS: solo atras, adelante y abajo. Arriba no es un
+ * movimiento y un abajo suelto nunca va justo antes de un boton.
+ */
+const NRS_DIRS: Dir[] = ['left', 'right', 'down'];
 
-const pickDir = (): Dir => DIRS[Math.floor(Math.random() * DIRS.length)];
+const pickDir = (): Dir => NRS_DIRS[Math.floor(Math.random() * NRS_DIRS.length)];
 
 const pickCommandId = (mode: Mode): string => {
   const pool = mode === 'classic' ? CLASSIC_COMMANDS : NRS_COMMANDS;
   return pool[Math.floor(Math.random() * pool.length)].id;
 };
+
+/** En NRS el golpe a veces va solo, sin direccion */
+const pickNrsCommandId = (): string =>
+  Math.random() < 0.3 ? NRS_HIT.id : pickCommandId('nrs');
 
 const dirStep = (dir: Dir): Step => ({ type: 'dir', dir });
 const buttonStep = (button: NrsButton): Step => ({ type: 'button', button });
@@ -71,7 +78,8 @@ const classicBuffer = (command: CommandDef): Step[] =>
 
 /**
  * Secuencia de NRS: 2 a 4 inputs mezclando botones y direcciones
- * (por ejemplo "izquierda + 1", "1, 1" o "2, 2").
+ * (por ejemplo "atras + 1", "1, 1" o "2, 2"). Un "abajo" nunca va justo
+ * antes de un boton.
  */
 const nrsBuffer = (): Step[] => {
   const length =
@@ -79,28 +87,31 @@ const nrsBuffer = (): Step[] => {
     Math.floor(Math.random() * (MAX_SEQUENCE_INPUTS - MIN_SEQUENCE_INPUTS + 1));
   const steps: Step[] = [];
   for (let index = 0; index < length; index += 1) {
-    steps.push(Math.random() < 0.5 ? buttonStep(pickButton()) : dirStep(pickDir()));
+    const previous = steps[index - 1];
+    const previousIsDown = previous?.type === 'dir' && previous.dir === 'down';
+    const useButton = !previousIsDown && Math.random() < 0.5;
+    steps.push(useButton ? buttonStep(pickButton()) : dirStep(pickDir()));
   }
   return steps;
 };
 
 /**
- * Confirmacion de NRS: el comando (direccion) + el golpe, con la
- * posibilidad de un golpe doble de botones (por ejemplo "3, 4").
+ * Confirmacion de NRS: la cadena (atras, adelante, abajo o sus
+ * combinaciones) + el golpe, o solo el golpe.
  */
 const nrsConfirm = (command: CommandDef, hitButton: NrsButton): Step[] => {
-  const dirs = command.steps
+  const motion = command.steps
     .filter((step) => step.type === 'dir')
     .map((step) => dirStep((step as { dir: Dir }).dir));
 
   const hit: Step[] = [buttonStep(hitButton)];
-  if (dirs.length === 2 && Math.random() < 0.25) {
+  if (motion.length === 1 && Math.random() < 0.2) {
     let second = pickButton();
     while (second === hitButton) second = pickButton();
     hit.push(buttonStep(second));
   }
 
-  return [...dirs, ...hit];
+  return [...motion, ...hit];
 };
 
 const chipOf = (step: Step, group: 'buffer' | 'confirm', index: number): CommandChip => {
@@ -120,9 +131,12 @@ export const buildAttempt = (
     options.windowFrames ??
     window.min + Math.floor(Math.random() * (window.max - window.min + 1));
 
-  const commandId = options.commandId ?? pickCommandId(mode);
+  const commandId =
+    options.commandId ?? (mode === 'nrs' ? pickNrsCommandId() : pickCommandId('classic'));
+
   const pool = mode === 'classic' ? CLASSIC_COMMANDS : NRS_COMMANDS;
-  const command = pool.find((item) => item.id === commandId) ?? pool[0];
+  const command =
+    pool.find((item) => item.id === commandId) ?? (mode === 'nrs' ? NRS_HIT : pool[0]);
 
   const hitButton =
     options.confirmButton ?? pickButton(mode === 'classic' ? CLASSIC_BUTTONS : NRS_BUTTONS);

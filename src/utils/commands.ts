@@ -52,13 +52,20 @@ export const CLASSIC_COMMANDS: CommandDef[] = [
   },
 ];
 
-/** Comandos NRS (skill): direccion + golpe */
+/**
+ * Comandos NRS: cadenas construidas solo con atras, adelante y abajo (y sus
+ * combinaciones). Arriba no es un movimiento, asi que nunca aparece.
+ */
 export const NRS_COMMANDS: CommandDef[] = [
+  { id: 'b', name: '←', steps: [dir('left')] },
+  { id: 'f', name: '→', steps: [dir('right')] },
   { id: 'df', name: '↓→', steps: [dir('down'), dir('right')] },
   { id: 'db', name: '↓←', steps: [dir('down'), dir('left')] },
-  { id: 'lr', name: '←→', steps: [dir('left'), dir('right')] },
-  { id: 'ldr', name: '←↓→', steps: [dir('left'), dir('down'), dir('right')] },
+  { id: 'bf', name: '←→', steps: [dir('left'), dir('right')] },
 ];
+
+/** NRS: golpe sin direccion (boton suelto) */
+export const NRS_HIT: CommandDef = { id: 'hit', name: 'golpe', steps: [] };
 
 export const stepLabel = (step: Step): string => {
   if (step.type === 'dir') return DIR_GLYPH[step.dir];

@@ -238,8 +238,51 @@ describe('motor de intentos', () => {
     }
     expect(Math.min(...buffers)).toBeGreaterThanOrEqual(2);
     expect(Math.max(...buffers)).toBeLessThanOrEqual(4);
-    expect(Math.min(...confirms)).toBeGreaterThanOrEqual(2);
+    expect(Math.min(...confirms)).toBeGreaterThanOrEqual(1);
     expect(Math.max(...confirms)).toBeLessThanOrEqual(4);
+  });
+
+  it('nrs: las direcciones son atras, adelante y abajo, nunca arriba', () => {
+    for (let index = 0; index < 200; index += 1) {
+      const attempt = buildAttempt('nrs', 'normal', index + 1);
+      [...attempt.buffer, ...attempt.confirm].forEach((step) => {
+        if (step.type === 'dir') expect(step.dir).not.toBe('up');
+      });
+    }
+  });
+
+  it('nrs: un abajo nunca va justo antes de un boton', () => {
+    for (let index = 0; index < 200; index += 1) {
+      const attempt = buildAttempt('nrs', 'normal', index + 1);
+      attempt.buffer.forEach((step, position) => {
+        if (step.type === 'dir' && step.dir === 'down') {
+          const next = attempt.buffer[position + 1];
+          if (next) expect(next.type).not.toBe('button');
+        }
+      });
+    }
+  });
+
+  it('nrs: los comandos son las cadenas de atras, adelante y abajo', () => {
+    const ids = new Set<string>();
+    for (let index = 0; index < 200; index += 1) {
+      ids.add(buildAttempt('nrs', 'normal', index + 1).commandId);
+    }
+    expect([...ids].sort()).toEqual(['b', 'bf', 'db', 'df', 'f', 'hit']);
+  });
+
+  it('nrs: el golpe puede ir solo, sin movimiento', () => {
+    let found = false;
+    for (let index = 0; index < 60 && !found; index += 1) {
+      const attempt = buildAttempt('nrs', 'normal', index + 1);
+      const dirs = attempt.confirm.filter((step) => step.type === 'dir');
+      if (dirs.length === 0) {
+        found = true;
+        expect(attempt.confirm.length).toBe(1);
+        expect(attempt.confirm[0].type).toBe('button');
+      }
+    }
+    expect(found).toBe(true);
   });
 
   it('nrs: las secuencias mezclan botones y direcciones', () => {
@@ -254,7 +297,7 @@ describe('motor de intentos', () => {
     expect(withDir).toBeGreaterThan(0);
   });
 
-  it('nrs: la confirmacion es el comando (direccion) mas el golpe', () => {
+  it('nrs: la confirmacion es la cadena del comando mas el golpe', () => {
     const attempt = buildAttempt('nrs', 'normal', 1, { commandId: 'db', confirmButton: 3 });
     const dirs = attempt.confirm
       .filter((step) => step.type === 'dir')
@@ -263,7 +306,7 @@ describe('motor de intentos', () => {
     expect(attempt.confirm[attempt.confirm.length - 1]).toEqual({ type: 'button', button: 3 });
   });
 
-  it('nrs: el comando se confirma con direccion + golpe y se mide en la ultima pulsacion', () => {
+  it('nrs: el comando se confirma con la cadena + golpe y se mide en la ultima pulsacion', () => {
     useSettingsStore.setState({ mode: 'nrs' });
     useGameStore.getState().startSession();
     useGameStore.setState({

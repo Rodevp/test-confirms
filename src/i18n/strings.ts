@@ -88,10 +88,10 @@ export const es = {
     'El cuadro de señal va aparte de los comandos: los comandos se muestran neutros y lo único que cambia de color es ese cuadro, que va variando como las muchas cosas que pasan en una pelea. A mayor dificultad el color cambia más rápido.',
   'rules.r2.title': 'prepara la entrada (se puede bufferizar)',
   'rules.r2.body':
-    'Antes de la señal azul ejecutas la parte bufferizada: en clásico las direcciones del comando, en NRS una secuencia corta de 2 a 4 inputs que mezcla botones y direcciones (por ejemplo izquierda + 1, 1, 1 o 2, 2). Puedes adelantarla, el juego la guarda.',
+    'Antes de la señal azul ejecutas la parte bufferizada: en clásico las direcciones del comando, en NRS una secuencia corta de 2 a 4 inputs que mezcla botones y movimientos (por ejemplo izquierda + 1, 1, 1 o 2, 2). Puedes adelantarla, el juego la guarda.',
   'rules.r3.title': 'el azul normal es el hit',
   'rules.r3.body':
-    'Cuando el cuadro de señal se pone azul normal empieza la ventana de confirmación: en NRS ejecutas el comando (dirección + golpe, como ⬇️➡️ 2) y en clásico pulsas el botón de golpe. El azul nunca es relleno, solo el hit. El input que debes confirmar aparece en verde claro.',
+    'Cuando el cuadro de señal se pone azul normal empieza la ventana de confirmación: en NRS ejecutas la cadena (atrás, adelante, abajo o sus combinaciones) más el golpe, por ejemplo ← 1, → 2, ↓→ 1 o solo el golpe; en clásico pulsas el botón de golpe. Arriba nunca sale y un abajo suelto nunca va justo antes de un botón. El azul nunca es relleno, solo el hit. El input que debes confirmar aparece en verde claro.',
   'rules.r4.title': 'se mide en frames',
   'rules.r4.body':
     'Los frames se cuentan desde la señal azul hasta la última pulsación de la confirmación: el resto de la secuencia es buffer y no penaliza. Si te pasas de la ventana se guardan los frames igual, en rojo, y también entran en el promedio, el peor (máximo) y el mejor (mínimo).',
@@ -107,7 +107,8 @@ export const es = {
   'rules.controls.padBody': 'cualquier mando estándar: PS5, Xbox o Hitbox',
   'rules.controls.stick': 'stick / cruceta',
   'rules.controls.stickBody': 'direcciones y botones de cara para los golpes',
-  'rules.nrsNote': 'en NRS los botones activos de la secuencia son 1, 2, 3 y 4; en clásico solo 1 y 2',
+  'rules.nrsNote':
+    'en NRS las cadenas se hacen con atrás, adelante y abajo (y sus combinaciones: abajo adelante, abajo atrás, atrás adelante) más el golpe; los botones activos son 1, 2, 3 y 4, en clásico solo 1 y 2',
 
   'theme.dark': 'oscuro',
   'theme.light': 'claro',
@@ -205,10 +206,10 @@ export const en: Record<StringKey, string> = {
     'The signal box sits apart from the commands: the commands are shown neutral and the only thing that changes color is that box, which varies like all the things happening in a fight. At a higher difficulty the color changes faster.',
   'rules.r2.title': 'prepare the input (it can be buffered)',
   'rules.r2.body':
-    'Before the blue signal you execute the buffered part: the command directions in classic, in NRS a short sequence of 2 to 4 inputs mixing buttons and directions (like left + 1, 1, 1 or 2, 2). You can enter it early, the game keeps it.',
+    'Before the blue signal you execute the buffered part: the command directions in classic, in NRS a short sequence of 2 to 4 inputs mixing buttons and motions (like left + 1, 1, 1 or 2, 2). You can enter it early, the game keeps it.',
   'rules.r3.title': 'normal blue is the hit',
   'rules.r3.body':
-    'When the signal box turns normal blue the confirmation window opens: in NRS you execute the command (direction + hit, like ⬇️➡️ 2) and in classic you hit the hit button. Blue is never filler, only the hit. The input you have to confirm shows up in light green.',
+    'When the signal box turns normal blue the confirmation window opens: in NRS you execute the string (back, forward, down or their combinations) plus the hit, for example ← 1, → 2, ↓→ 1 or the hit alone; in classic you hit the hit button. Up never shows up and a bare down never goes right before a button. Blue is never filler, only the hit. The input you have to confirm shows up in light green.',
   'rules.r4.title': 'measured in frames',
   'rules.r4.body':
     'Frames are counted from the blue signal to the last press of the confirmation: the rest of the sequence is buffer and does not penalize. If you go over the window the frames are saved anyway, in red, and they also count for the average, the worst (max) and the best (min).',
@@ -224,7 +225,8 @@ export const en: Record<StringKey, string> = {
   'rules.controls.padBody': 'any standard pad: PS5, Xbox or Hitbox',
   'rules.controls.stick': 'stick / d-pad',
   'rules.controls.stickBody': 'directions and face buttons for the hits',
-  'rules.nrsNote': 'in NRS the active sequence buttons are 1, 2, 3 and 4; in classic only 1 and 2',
+  'rules.nrsNote':
+    'in NRS the strings are built with back, forward and down (and their combinations: down forward, down back, back forward) plus the hit; the active buttons are 1, 2, 3 and 4, in classic only 1 and 2',
 
   'theme.dark': 'dark',
   'theme.light': 'light',

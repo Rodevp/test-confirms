@@ -36,14 +36,16 @@ Cada intento tiene una **preparación** (sin cronometrar) y una **confirmación*
    guarda y no penaliza.
    - **clásico**: las direcciones del comando (shoryuken, haduken, tatsu, 360, media luna, super). El
      golpe de confirmación solo puede ser el **botón 1 (X) o el 2 (Y)**.
-   - **NRS**: una **secuencia corta de 2 a 4 inputs** que mezcla botones (1, 2, 3, 4) y dirección
-     (por ejemplo `⬅️ + 1`, `1, 1`, `2, 2`).
+   - **NRS**: una **secuencia corta de 2 a 4 inputs** que mezcla botones (1, 2, 3, 4) y direcciones
+     (por ejemplo `⬅️ + 1`, `1, 1`, `2, 2`). Las direcciones son **atrás, adelante y abajo**; arriba
+     nunca sale y un `⬇️` suelto nunca va justo antes de un botón.
 3. **Señal azul**: cuando el **cuadro de señal** se pone **azul normal** arranca la ventana de
    confirmación. El azul nunca es relleno: solo el hit.
-4. **Confirmación** (dentro de la ventana):
+4. **Confirmación** (dentro de la ventana), la cadena NRS más el golpe:
    - **clásico**: pulsas el botón de golpe (1 o 2).
-   - **NRS**: ejecutas el **comando = dirección + golpe**, por ejemplo `⬇️➡️ 2` (o un golpe doble
-     `3, 4`). Son 2 a 4 inputs en total.
+   - **NRS**: ejecutas la **cadena + el golpe**. Las cadenas son `←` (atrás), `→` (adelante),
+     `↓→` (abajo adelante), `↓←` (abajo atrás) y `←→` (atrás adelante), y a veces **solo el golpe**
+     (`1`, `3`). Cada cadena son 1 o 2 direcciones más 1 o 2 botones.
 5. **Frames**: se miden de la señal azul hasta la **última pulsación** de la confirmación. El resto de la
    secuencia es buffer, así que no cuenta: si la secuencia es `1,3` y el siguiente es `2`, se evalúa
    cuánto demoraste en pulsar `2`. Igual con ejercicios tipo `2, ←→ 3`.

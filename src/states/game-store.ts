@@ -92,7 +92,6 @@ const armSignal = () => {
     const current = useGameStore.getState().attempt;
     if (!current || current.phase !== 'waiting') return;
     stopColorCycling();
-    lastConsumedDir = null;
     useGameStore.setState({
       attempt: { ...current, phase: 'timed', signalAt: performance.now() },
       elapsedFrames: 0,
