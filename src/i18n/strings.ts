@@ -1,0 +1,233 @@
+export type Language = 'es' | 'en';
+
+export const es = {
+  'app.tag': 'fighter trainer',
+  'app.menu': 'menú',
+  'app.language': 'idioma',
+  'app.theme': 'tema',
+
+  'menu.title': 'test reactions',
+  'menu.subtitle': 'entrena ejecución y reflejos con comandos de pelea',
+  'menu.mode': 'modo de práctica',
+  'menu.classic': 'clásico',
+  'menu.classicDesc': 'shoryuken, haduken, tatsu, 360, media luna y super',
+  'menu.nrs': 'nrs',
+  'menu.nrsDesc': 'secuencias bufferizadas de hasta 10 inputs y comando de dirección + golpe',
+  'menu.difficulty': 'dificultad',
+  'menu.attempts': 'intentos',
+  'menu.start': 'comenzar',
+  'menu.explained': 'explicado',
+
+  'difficulty.normal': 'Normal',
+  'difficulty.competitivo': 'Competitivo',
+  'difficulty.experto': 'Experto',
+
+  'game.attempt': 'intento',
+  'game.mode': 'modo',
+  'game.difficulty': 'dificultad',
+  'game.frames': 'frames',
+  'game.phase.ready': 'pulsa un botón',
+  'game.phase.buffer': 'preparación',
+  'game.phase.waiting': 'espera la señal azul',
+  'game.phase.timed': 'confirma ya',
+  'game.phase.done': 'intento cerrado',
+
+  'game.preparation': 'preparación (direcciones)',
+  'game.sequence': 'secuencia (buffer)',
+  'game.confirmation': 'confirmación (golpe)',
+  'game.command': 'comando (dirección + golpe)',
+  'game.commandTitle': 'comando',
+
+  'game.signalTitle': 'cuadro de señal',
+  'game.signalWatch': 'vigila el color',
+  'game.signalHit': 'golpea ahora',
+  'game.signalReady': 'a la espera',
+
+  'game.readyTitle': 'press any button start',
+  'game.readyBody':
+    'cuando el jugador presione cualquier botón de su mando aparecerá el comando y el cuadro de señal empezará a cambiar de color hasta que salga el azul',
+  'game.readyNrs': 'comando o secuencia si es jugador de NRS',
+
+  'game.hint.ready': 'presiona cualquier botón para empezar el intento',
+  'game.hint.buffer': 'introduce la secuencia en orden: el resto queda en buffer',
+  'game.hint.waiting': 'preparado: vigila el cuadro de señal, espera el azul',
+  'game.hint.timed': 'señal azul en el cuadro: confirma el golpe dentro de la ventana',
+  'game.hint.done': 'intento cerrado',
+
+  'game.inputs': 'inputs presionados',
+  'game.inputsEmpty': 'sin entradas',
+
+  'results.title': 'historial',
+  'results.attempts': 'intentos',
+  'results.average': 'promedio',
+  'results.best': 'mejor',
+  'results.worst': 'peor',
+  'results.session': 'tanda',
+  'results.saved': 'guardado',
+  'results.empty': 'sin intentos todavía',
+  'results.status.pronto': 'PRONTO',
+  'results.status.tarde': 'TARDE',
+  'results.status.sin-preparar': 'SIN PREPARAR',
+
+  'session.completed': 'sesión completada',
+  'session.hits': 'aciertos',
+  'session.noHits': 'sin aciertos',
+  'session.framesWord': 'frames',
+
+  'game.stop': 'parar',
+  'game.restart': 'reiniciar tanda',
+  'game.noSession': 'sin sesión activa',
+  'game.noSessionDesc': 'arranca una tanda para medir tus reacciones',
+  'game.backMenu': 'volver al menú',
+
+  'rules.title': 'cómo funciona',
+  'rules.close': 'cerrar',
+  'rules.r1.title': 'el cuadro de señal va cambiando de color',
+  'rules.r1.body':
+    'El cuadro de señal va aparte de los comandos: los comandos se muestran neutros y lo único que cambia de color es ese cuadro, que va variando como las muchas cosas que pasan en una pelea. A mayor dificultad el color cambia más rápido.',
+  'rules.r2.title': 'prepara la entrada (se puede bufferizar)',
+  'rules.r2.body':
+    'Antes de la señal azul ejecutas la parte bufferizada: en clásico las direcciones del comando, en NRS la secuencia de botones y direcciones. Puedes adelantarla, el juego la guarda.',
+  'rules.r3.title': 'el azul normal es el hit',
+  'rules.r3.body':
+    'Cuando el cuadro de señal se pone azul normal empieza la ventana de confirmación: pulsa ese botón dentro de la ventana. El azul nunca es relleno, solo el hit. El input que debes confirmar aparece en verde claro.',
+  'rules.r4.title': 'se mide en frames',
+  'rules.r4.body':
+    'En NRS los frames se cuentan desde la señal azul hasta la última pulsación de la secuencia, el resto de la secuencia es buffer y no penaliza. El historial muestra el promedio, el peor (máximo) y el mejor (mínimo).',
+  'rules.classicCommands': 'comandos clásicos',
+  'rules.nrsCommands': 'comandos NRS',
+  'rules.window': 'ventana de confirmación',
+  'rules.controls': 'controles',
+  'rules.controls.dirs': 'flechas',
+  'rules.controls.dirsBody': '8 direcciones (combina dos teclas para diagonales)',
+  'rules.controls.buttons': '1 2 3 4',
+  'rules.controls.buttonsBody': 'botones X, Y, A, B (mismo orden NRS)',
+  'rules.controls.pad': 'mando',
+  'rules.controls.padBody': 'cualquier mando estándar: PS5, Xbox o Hitbox',
+  'rules.controls.stick': 'stick / cruceta',
+  'rules.controls.stickBody': 'direcciones y botones de cara para los golpes',
+  'rules.nrsNote': 'en NRS los botones activos de la secuencia son 1, 2, 3 y 4; en clásico solo 1 y 2',
+
+  'theme.dark': 'oscuro',
+  'theme.light': 'claro',
+  'lang.es': 'ES',
+  'lang.en': 'EN',
+} as const;
+
+export type StringKey = keyof typeof es;
+
+export const en: Record<StringKey, string> = {
+  'app.tag': 'fighter trainer',
+  'app.menu': 'menu',
+  'app.language': 'language',
+  'app.theme': 'theme',
+
+  'menu.title': 'test reactions',
+  'menu.subtitle': 'train execution and reflexes with fighting game commands',
+  'menu.mode': 'practice mode',
+  'menu.classic': 'classic',
+  'menu.classicDesc': 'shoryuken, haduken, tatsu, 360, half moon and super',
+  'menu.nrs': 'nrs',
+  'menu.nrsDesc': 'buffered sequences of up to 10 inputs plus a direction + hit command',
+  'menu.difficulty': 'difficulty',
+  'menu.attempts': 'attempts',
+  'menu.start': 'start',
+  'menu.explained': 'explained',
+
+  'difficulty.normal': 'Normal',
+  'difficulty.competitivo': 'Competitive',
+  'difficulty.experto': 'Expert',
+
+  'game.attempt': 'attempt',
+  'game.mode': 'mode',
+  'game.difficulty': 'difficulty',
+  'game.frames': 'frames',
+  'game.phase.ready': 'press a button',
+  'game.phase.buffer': 'preparation',
+  'game.phase.waiting': 'wait for the blue signal',
+  'game.phase.timed': 'confirm now',
+  'game.phase.done': 'attempt closed',
+
+  'game.preparation': 'preparation (directions)',
+  'game.sequence': 'sequence (buffer)',
+  'game.confirmation': 'confirmation (hit)',
+  'game.command': 'command (direction + hit)',
+  'game.commandTitle': 'command',
+
+  'game.signalTitle': 'signal box',
+  'game.signalWatch': 'watch the color',
+  'game.signalHit': 'hit now',
+  'game.signalReady': 'waiting',
+
+  'game.readyTitle': 'press any button start',
+  'game.readyBody':
+    'once the player presses any button on their pad the command appears and the signal box starts changing color until the blue comes out',
+  'game.readyNrs': 'command or sequence if the player is NRS',
+
+  'game.hint.ready': 'press any button to start the attempt',
+  'game.hint.buffer': 'enter the sequence in order: the rest stays buffered',
+  'game.hint.waiting': 'ready: watch the signal box and wait for the blue',
+  'game.hint.timed': 'blue signal on the box: confirm the hit inside the window',
+  'game.hint.done': 'attempt closed',
+
+  'game.inputs': 'pressed inputs',
+  'game.inputsEmpty': 'no inputs',
+
+  'results.title': 'history',
+  'results.attempts': 'attempts',
+  'results.average': 'average',
+  'results.best': 'best',
+  'results.worst': 'worst',
+  'results.session': 'set',
+  'results.saved': 'saved',
+  'results.empty': 'no attempts yet',
+  'results.status.pronto': 'EARLY',
+  'results.status.tarde': 'LATE',
+  'results.status.sin-preparar': 'NOT READY',
+
+  'session.completed': 'session completed',
+  'session.hits': 'hits',
+  'session.noHits': 'no hits',
+  'session.framesWord': 'frames',
+
+  'game.stop': 'stop',
+  'game.restart': 'restart set',
+  'game.noSession': 'no active session',
+  'game.noSessionDesc': 'start a set to measure your reactions',
+  'game.backMenu': 'back to menu',
+
+  'rules.title': 'how it works',
+  'rules.close': 'close',
+  'rules.r1.title': 'the signal box keeps changing color',
+  'rules.r1.body':
+    'The signal box sits apart from the commands: the commands are shown neutral and the only thing that changes color is that box, which varies like all the things happening in a fight. At a higher difficulty the color changes faster.',
+  'rules.r2.title': 'prepare the input (it can be buffered)',
+  'rules.r2.body':
+    'Before the blue signal you execute the buffered part: the command directions in classic, the button and direction sequence in NRS. You can enter it early, the game keeps it.',
+  'rules.r3.title': 'normal blue is the hit',
+  'rules.r3.body':
+    'When the signal box turns normal blue the confirmation window opens: hit that button inside the window. Blue is never filler, only the hit. The input you have to confirm shows up in light green.',
+  'rules.r4.title': 'measured in frames',
+  'rules.r4.body':
+    'In NRS the frames are counted from the blue signal to the last press of the sequence, the rest of the sequence is buffer and does not penalize. The history shows the average, the worst (max) and the best (min).',
+  'rules.classicCommands': 'classic commands',
+  'rules.nrsCommands': 'NRS commands',
+  'rules.window': 'confirmation window',
+  'rules.controls': 'controls',
+  'rules.controls.dirs': 'arrows',
+  'rules.controls.dirsBody': '8 directions (hold two for diagonals)',
+  'rules.controls.buttons': '1 2 3 4',
+  'rules.controls.buttonsBody': 'X, Y, A, B buttons (same NRS order)',
+  'rules.controls.pad': 'gamepad',
+  'rules.controls.padBody': 'any standard pad: PS5, Xbox or Hitbox',
+  'rules.controls.stick': 'stick / d-pad',
+  'rules.controls.stickBody': 'directions and face buttons for the hits',
+  'rules.nrsNote': 'in NRS the active sequence buttons are 1, 2, 3 and 4; in classic only 1 and 2',
+
+  'theme.dark': 'dark',
+  'theme.light': 'light',
+  'lang.es': 'ES',
+  'lang.en': 'EN',
+};
+
+export const dictionaries: Record<Language, Record<StringKey, string>> = { es, en };

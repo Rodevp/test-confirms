@@ -1,0 +1,313 @@
+import { afterEach, beforeEach, describe, expect, it, vi, type FakeTimersConfig } from 'vitest';
+import { buildAttempt } from './attempt';
+import { matchesDir } from './matching';
+import { CLASSIC_COMMANDS } from '../utils/commands';
+import { useBufferStore } from '../states/buffer-inputs';
+import { useGameStore, COLOR_CYCLE_MS } from '../states/game-store';
+import { useHistoryStore } from '../states/history-store';
+import { useSettingsStore } from '../states/settings-store';
+import { HIT_COLOR } from '../utils/colors';
+import type { Dir, Step } from '../utils/types';
+
+const pressDir = (dir: Dir) => useBufferStore.getState().pushDir(dir);
+const pressButton = (button: 1 | 2 | 3 | 4) => useBufferStore.getState().pushButton(button);
+
+const dirStep = (dir: Dir): Step => ({ type: 'dir', dir });
+const buttonStep = (button: 1 | 2 | 3 | 4): Step => ({ type: 'button', button });
+
+const attemptState = () => useGameStore.getState().attempt;
+const results = () => useGameStore.getState().results;
+
+const fakeTimers: FakeTimersConfig = {
+  toFake: [
+    'setTimeout',
+    'clearTimeout',
+    'setInterval',
+    'clearInterval',
+    'setImmediate',
+    'clearImmediate',
+    'Date',
+    'performance',
+    'requestAnimationFrame',
+    'cancelAnimationFrame',
+  ],
+};
+
+describe('matchesDir', () => {
+  it('encuentra la direccion exacta', () => {
+    expect(matchesDir('right', 'right', 'down')).toBe(true);
+  });
+
+  it('acepta el barrido desde la otra componente de la diagonal', () => {
+    expect(matchesDir('down', 'downRight', 'right')).toBe(true);
+  });
+
+  it('acepta la diagonal construida en dos golpes', () => {
+    expect(matchesDir('downRight', 'right', 'down')).toBe(true);
+  });
+
+  it('no acepta direcciones sin relacion', () => {
+    expect(matchesDir('down', 'left', null)).toBe(false);
+    expect(matchesDir('down', undefined, null)).toBe(false);
+  });
+});
+
+describe('motor de intentos', () => {
+  beforeEach(() => {
+    vi.useFakeTimers(fakeTimers);
+    useHistoryStore.setState({ results: [] });
+    useSettingsStore.setState({ mode: 'classic', difficulty: 'normal', totalAttempts: 10 });
+    useBufferStore.getState().clear();
+  });
+
+  afterEach(() => {
+    useGameStore.getState().stopSession();
+    vi.useRealTimers();
+  });
+
+  const startClassic = (buffer: Step[] = [dirStep('down'), dirStep('downRight'), dirStep('right')]) => {
+    useGameStore.getState().startSession();
+    useGameStore.setState({
+      attempt: buildAttempt('classic', 'normal', 1, {
+        commandId: 'haduken',
+        confirmButton: 1,
+        buffer,
+        signalDelayMs: 500,
+        windowFrames: 20,
+      }),
+    });
+  };
+
+  it('empieza en espera: cualquier boton arranca el intento', () => {
+    startClassic();
+    expect(attemptState()?.phase).toBe('ready');
+
+    pressButton(3);
+    expect(attemptState()?.phase).toBe('buffer');
+  });
+
+  it('clasico: prepara, recibe la senal azul y confirma con los frames medidos', () => {
+    startClassic();
+
+    pressButton(3);
+    pressDir('down');
+    pressDir('downRight');
+    pressDir('right');
+    expect(attemptState()?.phase).toBe('waiting');
+
+    vi.advanceTimersByTime(500);
+    expect(attemptState()?.phase).toBe('timed');
+
+    vi.advanceTimersByTime(100);
+    pressButton(1);
+
+    const result = results()[0];
+    expect(result.status).toBe('ok');
+    expect(result.frames).toBeCloseTo(6, 1);
+  });
+
+  it('clasico: solo los botones 1 y 2 estan activos', () => {
+    useGameStore.getState().startSession();
+    const confirms = new Set<number>();
+    for (let index = 0; index < 60; index += 1) {
+      confirms.add(
+        buildAttempt('classic', 'normal', index + 1, { commandId: 'haduken' }).confirm,
+      );
+    }
+    expect([...confirms].sort()).toEqual([1, 2]);
+  });
+
+  it('clasico: pulsar el golpe antes de la senal falla como pronto', () => {
+    startClassic();
+
+    pressButton(3);
+    pressDir('down');
+    pressDir('downRight');
+    pressDir('right');
+    expect(attemptState()?.phase).toBe('waiting');
+
+    pressButton(1);
+    expect(results()[0].status).toBe('pronto');
+  });
+
+  it('clasico: si se acaba la ventana el intento es tarde', () => {
+    startClassic();
+
+    pressButton(3);
+    pressDir('down');
+    pressDir('downRight');
+    pressDir('right');
+    vi.advanceTimersByTime(500);
+    expect(attemptState()?.phase).toBe('timed');
+
+    vi.advanceTimersByTime(20 * 16.67 + 60);
+    expect(results()[0].status).toBe('tarde');
+  });
+
+  it('nrs: los frames se miden en la ultima pulsacion, el resto de la secuencia es buffer', () => {
+    useSettingsStore.setState({ mode: 'nrs' });
+    useGameStore.getState().startSession();
+    useGameStore.setState({
+      attempt: buildAttempt('nrs', 'normal', 1, {
+        commandId: 'db',
+        confirmButton: 2,
+        buffer: [buttonStep(1), buttonStep(3)],
+        signalDelayMs: 100,
+        windowFrames: 20,
+      }),
+    });
+
+    pressButton(4);
+    pressButton(1);
+    pressButton(3);
+    expect(attemptState()?.phase).toBe('waiting');
+
+    vi.advanceTimersByTime(100);
+    expect(attemptState()?.phase).toBe('timed');
+
+    vi.advanceTimersByTime(50);
+    pressButton(2);
+
+    const result = results()[0];
+    expect(result.status).toBe('ok');
+    expect(result.frames).toBeCloseTo(3, 1);
+  });
+
+  it('nrs: acepta secuencias mixtas de botones y direcciones', () => {
+    useSettingsStore.setState({ mode: 'nrs' });
+    useGameStore.getState().startSession();
+    useGameStore.setState({
+      attempt: buildAttempt('nrs', 'normal', 1, {
+        commandId: 'lr',
+        confirmButton: 3,
+        buffer: [buttonStep(2), dirStep('left'), dirStep('right')],
+        signalDelayMs: 100,
+        windowFrames: 20,
+      }),
+    });
+
+    pressButton(4);
+    pressButton(2);
+    pressDir('left');
+    pressDir('right');
+    expect(attemptState()?.phase).toBe('waiting');
+
+    vi.advanceTimersByTime(100);
+    pressButton(3);
+
+    expect(results()[0].status).toBe('ok');
+  });
+
+  it('nrs: equivocarse en la secuencia la reinicia', () => {
+    useSettingsStore.setState({ mode: 'nrs' });
+    useGameStore.getState().startSession();
+    useGameStore.setState({
+      attempt: buildAttempt('nrs', 'normal', 1, {
+        commandId: 'db',
+        confirmButton: 2,
+        buffer: [buttonStep(1), buttonStep(3)],
+        signalDelayMs: 100,
+        windowFrames: 20,
+      }),
+    });
+
+    pressButton(4);
+    pressButton(1);
+    expect(attemptState()?.progress).toBe(1);
+
+    pressButton(2);
+    expect(attemptState()?.progress).toBe(0);
+
+    pressButton(1);
+    pressButton(3);
+    expect(attemptState()?.phase).toBe('waiting');
+  });
+
+  it('nrs: las secuencias no superan los 10 inputs', () => {
+    useSettingsStore.setState({ mode: 'nrs' });
+    const lengths = new Set<number>();
+    for (let index = 0; index < 80; index += 1) {
+      const attempt = buildAttempt('nrs', 'normal', index + 1);
+      lengths.add(attempt.buffer.length + 1);
+    }
+    expect(Math.max(...lengths)).toBeLessThanOrEqual(10);
+  });
+
+  it('el comando mostrado corresponde a los pasos del buffer', () => {
+    for (let index = 0; index < 30; index += 1) {
+      const attempt = buildAttempt('classic', 'normal', index + 1);
+      const command = CLASSIC_COMMANDS.find((item) => item.id === attempt.commandId);
+      expect(command).toBeDefined();
+      const expected = (command?.steps ?? [])
+        .filter((step) => step.type === 'dir')
+        .map((step) => (step as { dir: Dir }).dir);
+      expect(attempt.buffer.map((step) => (step.type === 'dir' ? step.dir : null))).toEqual(
+        expected,
+      );
+    }
+  });
+
+  it('el cuadro es lo unico que cambia de color y el azul es la senal de hit', () => {
+    startClassic();
+    expect(useGameStore.getState().boxColor).toBeNull();
+
+    pressButton(3);
+    vi.advanceTimersByTime(300);
+    const noise = useGameStore.getState().boxColor;
+    expect(noise).not.toBeNull();
+    expect(noise).not.toBe(HIT_COLOR);
+
+    pressDir('down');
+    pressDir('downRight');
+    pressDir('right');
+    vi.advanceTimersByTime(500);
+    expect(attemptState()?.phase).toBe('timed');
+    expect(useGameStore.getState().boxColor).toBe(HIT_COLOR);
+  });
+
+  it('el color del cuadro cambia mas rapido a mayor dificultad', () => {
+    expect(COLOR_CYCLE_MS.normal).toBeGreaterThan(COLOR_CYCLE_MS.competitivo);
+    expect(COLOR_CYCLE_MS.competitivo).toBeGreaterThan(COLOR_CYCLE_MS.experto);
+  });
+
+  it('el cuadro vuelve a neutro cuando el intento termina', () => {
+    startClassic();
+    pressButton(3);
+    vi.advanceTimersByTime(300);
+    expect(useGameStore.getState().boxColor).not.toBeNull();
+
+    pressDir('down');
+    pressDir('downRight');
+    pressDir('right');
+    vi.advanceTimersByTime(500);
+    vi.advanceTimersByTime(100);
+    pressButton(1);
+
+    expect(useGameStore.getState().boxColor).toBeNull();
+  });
+
+  it('guarda el historial con promedio, peor y mejor', () => {
+    startClassic();
+    pressButton(3);
+    pressDir('down');
+    pressDir('downRight');
+    pressDir('right');
+    vi.advanceTimersByTime(500);
+    vi.advanceTimersByTime(50);
+    pressButton(1);
+
+    useGameStore.getState().restartSession();
+    startClassic();
+    pressButton(3);
+    pressDir('down');
+    pressDir('downRight');
+    pressDir('right');
+    vi.advanceTimersByTime(500);
+    vi.advanceTimersByTime(150);
+    pressButton(1);
+
+    const history = useHistoryStore.getState().results;
+    expect(history.length).toBe(2);
+    expect(history[0].frames).toBeGreaterThan(history[1].frames as number);
+  });
+});

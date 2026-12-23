@@ -1,0 +1,17 @@
+import type { Language } from './strings';
+
+export const COMMAND_NAMES: Record<string, Record<Language, string>> = {
+  shoryuken: { es: 'Shoryuken', en: 'Shoryuken' },
+  haduken: { es: 'Hadouken', en: 'Hadouken' },
+  tatsu: { es: 'Tatsu', en: 'Tatsu' },
+  '360': { es: '360', en: '360' },
+  'media-luna': { es: 'Media luna', en: 'Half moon' },
+  super: { es: 'Super', en: 'Super' },
+  df: { es: '↓→', en: '↓→' },
+  db: { es: '↓←', en: '↓←' },
+  lr: { es: '←→', en: '←→' },
+  ldr: { es: '←↓→', en: '←↓→' },
+};
+
+export const commandName = (id: string, language: Language): string =>
+  COMMAND_NAMES[id]?.[language] ?? id;
