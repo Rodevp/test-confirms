@@ -30,8 +30,8 @@ npm run typecheck
 
 Cada intento tiene una **preparación** (sin cronometrar) y una **confirmación** (cronometrada).
 
-1. **Espera**: el intento está en pausa. En **clásico**, shoryuken, haduken y tatsu arrancan con un
-   **botón (1 o 2)**; 360, media luna y super arrancan directamente con el **movimiento**, sin botón previo.
+1. **Espera**: el intento está en pausa. En **clásico**, shoryuken, haduken, tatsu y super arrancan con un
+   **botón (1 o 2)**; 360 y media luna arrancan directamente con el **movimiento**, sin botón previo.
    En **NRS** se arranca con cualquier botón (1-4).
 2. **Preparación (buffer)**: ejecutas la parte bufferizada. Puedes adelantarla, el juego la guarda y no
    penaliza.
@@ -39,14 +39,14 @@ Cada intento tiene una **preparación** (sin cronometrar) y una **confirmación*
      golpe de confirmación solo puede ser el **botón 1 (X) o el 2 (Y)**; en clásico los botones 3 y 4 no
      están activos.
    - **NRS**: una **cadena de 2 a 4 inputs** que mezcla botones (1, 2, 3, 4) y direcciones
-     (por ejemplo `1 1 2`, `atrás 2 2`, `2 2 3 2`). Las direcciones son **atrás, adelante y abajo**; arriba
-     nunca sale, un `⬇️` suelto nunca va justo antes de un botón y el mismo botón nunca se repite
-     **tres veces seguidas**.
+     (por ejemplo `1 1 2`, `atrás 2 2`, `2 2 3 2`). La cadena **siempre termina en botón**, nunca en
+     dirección. Las direcciones son **atrás, adelante y abajo**; arriba nunca sale, un `⬇️` suelto nunca va
+     justo antes de un botón y el mismo botón nunca se repite **tres veces seguidas**.
 3. **Señal azul**: cuando el **cuadro de señal** se pone **azul normal** arranca la ventana de
    confirmación. El azul nunca es relleno: solo el hit.
 4. **Confirmación** (dentro de la ventana). Siempre es una **cadena**, nunca un input suelto:
    - **clásico**: pulsas el botón de golpe (1 o 2). Patrón: `botón + movimiento + golpe` en shoryuken,
-     haduken y tatsu; `movimiento + golpe` en 360, media luna y super.
+     haduken, tatsu y super; `movimiento + golpe` en 360 y media luna.
    - **NRS**: o el **movimiento de dos teclas + el golpe** (`↓→ 1`, `↓← 2`, `←→ 3`) o el **doble golpe**
      (`2 3`). Nunca una dirección suelta (`← 1`) ni un botón suelto.
 5. **Frames**: se miden de la señal azul hasta la **última pulsación** de la confirmación. El resto de la
@@ -75,6 +75,15 @@ combate y tú tienes que estar pendiente de él:
 - **El azul está reservado para el hit.** Cuando el cuadro se pone azul normal es el único momento en
   que la pulsación cuenta. Ningún color de ruido es ese azul (`#1e88e5`), así que no hay falsos
   positivos; además el hit lleva borde sólido, glow y latido para que nunca se confunda con el ruido.
+
+### Sonido
+
+- **block**: suena cuando se bufferean las entradas de la cadena (al pulsar el botón de arranque en
+  clásico o el primer input en NRS).
+- **hit**: suena cuando aparece la opción de confirmar, es decir, cuando el cuadro de señal se pone azul.
+
+Los dos audios viven en `src/assets/` (`block.mp3` y `hit.mp3`) y se reproducen desde
+`src/hooks/use-game-audio.ts`.
 
 ### Controles
 

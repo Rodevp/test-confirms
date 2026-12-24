@@ -96,15 +96,15 @@ describe('motor de intentos', () => {
     expect(attemptState()?.phase).toBe('buffer');
   });
 
-  it('clasico: shoryuken, haduken y tatsu arrancan con un boton', () => {
-    for (const commandId of ['shoryuken', 'haduken', 'tatsu']) {
+  it('clasico: shoryuken, haduken, tatsu y super arrancan con un boton', () => {
+    for (const commandId of ['shoryuken', 'haduken', 'tatsu', 'super']) {
       const attempt = buildAttempt('classic', 'normal', 1, { commandId });
       expect(attempt.needsStartButton).toBe(true);
     }
   });
 
   it('clasico: 360, media luna y super arrancan con el movimiento', () => {
-    for (const commandId of ['360', 'media-luna', 'super']) {
+    for (const commandId of ['360', 'media-luna']) {
       const attempt = buildAttempt('classic', 'normal', 1, { commandId });
       expect(attempt.needsStartButton).toBe(false);
     }
@@ -372,6 +372,16 @@ describe('motor de intentos', () => {
       expect(attempt.confirm.every((step) => step.type === 'button')).toBe(true);
     }
     expect(found).toBe(true);
+  });
+
+  it('nrs: la cadena termina siempre en boton, nunca en direccion', () => {
+    for (let index = 0; index < 300; index += 1) {
+      const attempt = buildAttempt('nrs', 'normal', index + 1);
+      const last = attempt.buffer[attempt.buffer.length - 1];
+      expect(last.type).toBe('button');
+      const lastConfirm = attempt.confirm[attempt.confirm.length - 1];
+      expect(lastConfirm.type).toBe('button');
+    }
   });
 
   it('nrs: el mismo boton no se repite tres veces seguidas', () => {
