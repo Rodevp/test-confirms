@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type FakeTimersConfig } from 'vitest';
-import { buildAttempt } from './attempt';
+import { buildAttempt, SIGNAL_MIN_DELAY_MS } from './attempt';
 import { matchesDir } from './matching';
 import { CLASSIC_COMMANDS } from '../utils/commands';
 import { useBufferStore } from '../states/buffer-inputs';
@@ -185,6 +185,72 @@ describe('motor de intentos', () => {
     expect([...confirms].sort()).toEqual([1, 2]);
   });
 
+  it('la senal azul sale en random aunque la cadena no este completa', () => {
+    useSettingsStore.setState({ mode: 'nrs' });
+    useGameStore.getState().startSession();
+    useGameStore.setState({
+      attempt: buildAttempt('nrs', 'normal', 1, {
+        commandId: 'df',
+        buffer: [buttonStep(1), buttonStep(3)],
+        confirm: [dirStep('down'), dirStep('right'), buttonStep(2)],
+        signalDelayMs: 100,
+        windowFrames: 20,
+      }),
+    });
+
+    pressButton(4);
+    pressButton(1);
+    expect(attemptState()?.phase).toBe('buffer');
+    expect(attemptState()?.progress).toBe(1);
+
+    // La senal no espera a que termine la cadena
+    vi.advanceTimersByTime(100);
+    expect(attemptState()?.phase).toBe('timed');
+    expect(useGameStore.getState().boxColor).toBe(HIT_COLOR);
+
+    // Se puede confirmar igual: lo que cuenta es el ultimo input
+    vi.advanceTimersByTime(30);
+    pressDir('down');
+    pressDir('right');
+    pressButton(2);
+
+    expect(results()[0].status).toBe('ok');
+  });
+
+  it('la senal azul no sale antes de un segundo, para dar tiempo a leer la cadena', () => {
+    for (let index = 0; index < 30; index += 1) {
+      const nrs = buildAttempt('nrs', 'normal', index + 1);
+      const classic = buildAttempt('classic', 'normal', index + 1);
+      expect(nrs.signalDelayMs).toBeGreaterThanOrEqual(SIGNAL_MIN_DELAY_MS);
+      expect(classic.signalDelayMs).toBeGreaterThanOrEqual(SIGNAL_MIN_DELAY_MS);
+      expect(nrs.signalDelayMs).toBeLessThan(SIGNAL_MIN_DELAY_MS + 750);
+      expect(classic.signalDelayMs).toBeLessThan(SIGNAL_MIN_DELAY_MS + 800);
+    }
+  });
+
+  it('la senal espera el segundo minimo con los colores cambiando', () => {
+    useSettingsStore.setState({ mode: 'nrs' });
+    useGameStore.getState().startSession();
+
+    pressButton(1);
+    expect(attemptState()?.phase).toBe('buffer');
+
+    vi.advanceTimersByTime(999);
+    expect(attemptState()?.phase).toBe('buffer');
+    expect(useGameStore.getState().boxColor).not.toBe(HIT_COLOR);
+
+    // El azul aparece en random, pero nunca antes del segundo minimo
+    let elapsed = 1000;
+    while (attemptState()?.phase !== 'timed' && elapsed < 3000) {
+      vi.advanceTimersByTime(50);
+      elapsed += 50;
+    }
+
+    expect(attemptState()?.phase).toBe('timed');
+    expect(elapsed).toBeGreaterThanOrEqual(SIGNAL_MIN_DELAY_MS);
+    expect(useGameStore.getState().boxColor).toBe(HIT_COLOR);
+  });
+
   it('clasico: pulsar el golpe antes de la senal falla como pronto', () => {
     startClassic();
 
@@ -213,6 +279,16 @@ describe('motor de intentos', () => {
     expect(result.status).toBe('tarde');
     expect(result.frames).not.toBeNull();
     expect(result.frames as number).toBeGreaterThan(20);
+  });
+
+  it('clasico: pulsar el golpe durante el movimiento tambien es pronto', () => {
+    startClassic();
+
+    pressButton(1);
+    pressDir('down');
+    pressButton(2);
+
+    expect(results()[0].status).toBe('pronto');
   });
 
   it('nrs: los frames se miden en la ultima pulsacion, el resto de la secuencia es buffer', () => {

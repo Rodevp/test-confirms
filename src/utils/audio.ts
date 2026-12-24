@@ -2,6 +2,7 @@ import blockUrl from '../assets/block.mp3';
 import hitUrl from '../assets/hit.mp3';
 import type { AttemptPhase } from '../game/attempt';
 import type { BufferedKind } from '../states/buffer-inputs';
+import type { AttemptStatus } from '../utils/types';
 
 /** Volumen de los efectos: Tapados para que no cansen al repetir */
 const VOLUME = 0.55;
@@ -48,4 +49,13 @@ export const soundForPhase = (
 export const soundForInput = (kind: BufferedKind): GameSound => {
   if (kind === 'button') return 'block';
   return null;
+};
+
+/**
+ * Que sonido toca al cerrar el intento: si se confirmo dentro del rango de
+ * frames, otro hit; si no (pronto, tarde o sin preparar), block.
+ */
+export const soundForResult = (status: AttemptStatus | undefined): GameSound => {
+  if (!status) return null;
+  return status === 'ok' ? 'hit' : 'block';
 };

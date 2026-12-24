@@ -62,6 +62,18 @@ export const NRS_BUTTONS: NrsButton[] = [1, 2, 3, 4];
 export const MIN_SEQUENCE_INPUTS = 2;
 export const MAX_SEQUENCE_INPUTS = 4;
 
+/**
+ * El azul no sale antes de este tiempo: hay margen para leer la cadena y
+ * empezar a bufferear. Los colores siguen cambiando durante la espera.
+ */
+export const SIGNAL_MIN_DELAY_MS = 3000;
+
+/** Margen random sobre el minimo, segun el modo */
+const SIGNAL_RANDOM_MS: Record<Mode, number> = {
+  nrs: 750,
+  classic: 800,
+};
+
 export const pickButton = (pool: NrsButton[] = NRS_BUTTONS): NrsButton =>
   pool[Math.floor(Math.random() * pool.length)];
 
@@ -182,11 +194,12 @@ export const buildAttempt = (
     options.needsStartButton ??
     (mode === 'nrs' ? true : CLASSIC_BUTTON_START_COMMANDS.includes(commandId));
 
+  // La senal sale en random, pero nunca antes de SIGNAL_MIN_DELAY_MS: primero
+  // hay tiempo de leer la cadena y bufferear, y despues el azul puede caer en
+  // cualquier momento.
   const signalDelayMs =
     options.signalDelayMs ??
-    (mode === 'classic'
-      ? 250 + Math.floor(Math.random() * 650)
-      : 150 + Math.floor(Math.random() * 450));
+    SIGNAL_MIN_DELAY_MS + Math.floor(Math.random() * SIGNAL_RANDOM_MS[mode]);
 
   return {
     id: `${attemptNumber}-${Date.now()}`,

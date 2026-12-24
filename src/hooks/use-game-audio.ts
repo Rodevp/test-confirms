@@ -1,12 +1,18 @@
 import { useEffect } from 'react';
 import { useBufferStore } from '../states/buffer-inputs';
 import { useGameStore } from '../states/game-store';
-import { playBlock, playHit, soundForInput, soundForPhase } from '../utils/audio';
+import {
+  playBlock,
+  playHit,
+  soundForInput,
+  soundForPhase,
+  soundForResult,
+} from '../utils/audio';
 
 /**
  * Sonidos del juego: cada golpe suena a block (como si te estuvieras
- * cubriendo) y el hit suena cuando aparece la opcion de confirmar, que es
- * donde se mide cuanto tardaste en confirmar la secuencia.
+ * cubriendo), el hit suena junto con el color azul y vuelve a sonar si
+ * confirmas dentro del rango de frames; si confirmas tarde o antes, block.
  */
 export function useGameAudio(): void {
   useEffect(() => {
@@ -23,8 +29,15 @@ export function useGameAudio(): void {
       const phase = state.attempt?.phase ?? 'ready';
       const previousPhase = previous.attempt?.phase ?? 'ready';
 
-      const sound = soundForPhase(phase, previousPhase);
-      if (sound === 'hit') playHit();
+      const phaseSound = soundForPhase(phase, previousPhase);
+      if (phaseSound === 'hit') playHit();
+
+      if (phase === 'done' && previousPhase !== 'done') {
+        const status = state.results[state.results.length - 1]?.status;
+        const resultSound = soundForResult(status);
+        if (resultSound === 'hit') playHit();
+        if (resultSound === 'block') playBlock();
+      }
     });
 
     return () => {

@@ -90,7 +90,10 @@ const armSignal = () => {
   if (!attempt) return;
   signalTimer = window.setTimeout(() => {
     const current = useGameStore.getState().attempt;
-    if (!current || current.phase !== 'waiting') return;
+    if (!current) return;
+    // La senal sale en random: puede caer mientras la cadena sigue en
+    // curso, no espera a que termine.
+    if (current.phase !== 'buffer' && current.phase !== 'waiting') return;
     stopColorCycling();
     useGameStore.setState({
       attempt: { ...current, phase: 'timed', signalAt: performance.now() },
@@ -179,9 +182,9 @@ const advanceBuffer = (by = 1) => {
   const updated = { ...attempt, progress };
   useGameStore.setState({ attempt: updated });
 
-  if (progress >= attempt.buffer.length) {
+  if (progress >= attempt.buffer.length && attempt.phase === 'buffer') {
+    // Cadena lista: se espera la senal, que ya va armada desde el inicio
     useGameStore.setState({ attempt: { ...updated, phase: 'waiting' } });
-    armSignal();
   }
 };
 
@@ -210,9 +213,11 @@ const startBufferPhase = () => {
     if (current && current.phase !== 'done') finishAttempt('sin-preparar', null);
   }, BUFFER_TIMEOUT_MS);
 
+  // La senal se arma aqui: sale en random aunque la cadena no este lista
+  armSignal();
+
   if (attempt.buffer.length === 0) {
     useGameStore.setState({ attempt: { ...attempt, phase: 'waiting' } });
-    armSignal();
   }
 };
 
@@ -259,7 +264,12 @@ const handleDirInput = (input: BufferedInput) => {
       useBufferStore.getState().markUsed(input.id);
       lastConsumedDir = event?.dir ?? null;
       advanceBuffer(2);
+      return;
     }
+
+    // No encaja con la cadena, pero si con el primer paso de la
+    // confirmacion: el especial se ha adelantado.
+    if (matchesFirstConfirm(attempt, event)) finishAttempt('pronto', null);
     return;
   }
 
@@ -302,13 +312,26 @@ const handleButtonInput = (input: BufferedInput) => {
 
   if (attempt.phase === 'buffer') {
     const expected = attempt.buffer[attempt.progress];
-    if (!expected || expected.type !== 'button') return;
-    if (expected.button !== button) {
+
+    if (expected && expected.type === 'button') {
+      if (expected.button === button) {
+        useBufferStore.getState().markUsed(input.id);
+        advanceBuffer();
+        return;
+      }
+      // No encaja con la cadena: en clasico el golpe es el especial y se ha
+      // adelantado; en NRS la cadena vuelve a empezar.
+      if (attempt.mode === 'classic') {
+        finishAttempt('pronto', null);
+        return;
+      }
       useGameStore.setState({ attempt: { ...attempt, progress: 0 } });
       return;
     }
-    useBufferStore.getState().markUsed(input.id);
-    advanceBuffer();
+
+    // La cadena espera una direccion. En clasico solo hay direcciones en la
+    // cadena, asi que un golpe es el especial adelantado.
+    if (attempt.mode === 'classic') finishAttempt('pronto', null);
     return;
   }
 

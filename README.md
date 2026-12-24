@@ -44,12 +44,16 @@ Cada intento tiene una **preparación** (sin cronometrar) y una **confirmación*
      dentro de las cadenas de la confirmación (`↓→`, `↓←`); en la preparación nunca va suelto. El mismo
      botón no se repite **tres veces seguidas**.
 3. **Señal azul**: cuando el **cuadro de señal** se pone **azul normal** arranca la ventana de
-   confirmación. El azul nunca es relleno: solo el hit.
+   confirmación. El azul nunca es relleno: solo el hit. **Sale en random en cuanto empiezas la cadena**,
+   sin esperar a que la termines: lo que mides es la confirmación, la cadena solo te ayuda a ejecutar.
+   Tienes **al menos un segundo** para leer la cadena y bufferear (los colores siguen cambiando durante
+   esa espera) y, después de ese segundo, el azul puede salir en cualquier momento.
 4. **Confirmación** (dentro de la ventana). Siempre es una **cadena**, nunca un input suelto:
    - **clásico**: pulsas el botón de golpe (1 o 2). Patrón: `botón + movimiento + golpe` en shoryuken,
      haduken, tatsu y super; `movimiento + golpe` en 360 y media luna.
    - **NRS**: o el **movimiento de dos teclas + el golpe** (`↓→ 1`, `↓← 2`, `←→ 3`) o el **doble golpe**
      (`2 3`). Nunca una dirección suelta (`← 1`) ni un botón suelto.
+   - Si disparas el especial **antes** del azul, es **PRONTO**.
 5. **Frames**: se miden de la señal azul hasta la **última pulsación** de la confirmación. El resto de la
    secuencia es buffer, así que no cuenta: si la secuencia es `1,3` y el siguiente es `2`, se evalúa
    cuánto demoraste en pulsar `2`. Igual con ejercicios tipo `2, ←→ 3`.
@@ -81,8 +85,9 @@ combate y tú tienes que estar pendiente de él:
 
 - **block**: suena con **cada golpe** (pulsación de botón), como si te estuvieras cubriendo. Las direcciones
   van en silencio.
-- **hit**: suena **cuando sale el color** (señal azul), que es justo donde se mide cuánto tardaste en
-  confirmar la secuencia.
+- **hit**: suena **justo con el color azul** (van sincronizados) y **vuelve a sonar** si confirmas dentro
+  del rango de frames.
+- **block** otra vez si confirmas tarde o antes de tiempo.
 
 Los dos audios viven en `src/assets/` (`block.mp3` y `hit.mp3`) y se reproducen desde
 `src/hooks/use-game-audio.ts`.
