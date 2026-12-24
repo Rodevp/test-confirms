@@ -1,6 +1,7 @@
 import blockUrl from '../assets/block.mp3';
 import hitUrl from '../assets/hit.mp3';
 import type { AttemptPhase } from '../game/attempt';
+import type { BufferedKind } from '../states/buffer-inputs';
 
 /** Volumen de los efectos: Tapados para que no cansen al repetir */
 const VOLUME = 0.55;
@@ -23,20 +24,28 @@ const play = (audio: HTMLAudioElement): void => {
 /** Sonido del hit: cuando aparece la opcion de confirmar (senal azul) */
 export const playHit = (): void => play(hitAudio);
 
-/** Sonido del block: cuando se bufferean las entradas de la cadena */
+/** Sonido del block: con cada golpe, como si te estuvieras cubriendo */
 export const playBlock = (): void => play(blockAudio);
 
 export type GameSound = 'hit' | 'block' | null;
 
 /**
- * Que sonido toca en cada cambio de fase del intento: el block suena cuando
- * se bufferean las entradas y el hit cuando aparece la opcion de confirmar.
+ * Que sonido toca en cada cambio de fase del intento: el hit suena cuando
+ * aparece la opcion de confirmar, que es donde se mide cuanto tardaste.
  */
 export const soundForPhase = (
   phase: AttemptPhase,
   previousPhase: AttemptPhase,
 ): GameSound => {
-  if (phase === 'buffer' && previousPhase !== 'buffer') return 'block';
   if (phase === 'timed' && previousPhase !== 'timed') return 'hit';
+  return null;
+};
+
+/**
+ * Que sonido toca con cada input: los golpes (botones) suenan block, como si
+ * te estuvieras cubriendo; las direcciones van en silencio.
+ */
+export const soundForInput = (kind: BufferedKind): GameSound => {
+  if (kind === 'button') return 'block';
   return null;
 };

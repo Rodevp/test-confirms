@@ -66,15 +66,13 @@ export const pickButton = (pool: NrsButton[] = NRS_BUTTONS): NrsButton =>
   pool[Math.floor(Math.random() * pool.length)];
 
 /**
- * Direcciones de NRS: solo atras, adelante y abajo. Arriba no es un
- * movimiento y un abajo suelto nunca va justo antes de un boton.
+ * Direcciones sueltas de NRS en la preparacion: atras o adelante. El abajo
+ * no es un movimiento que se suelte antes de un golpe, asi que no aparece
+ * solo (las cadenas de abajo van siempre en la confirmacion: ↓→, ↓←).
  */
-const NRS_DIRS: Dir[] = ['left', 'right', 'down'];
-
-/** Direcciones que pueden ir justo antes de un boton (el abajo nunca) */
 const NRS_DIRS_BEFORE_BUTTON: Dir[] = ['left', 'right'];
 
-const pickDir = (pool: Dir[] = NRS_DIRS): Dir => pool[Math.floor(Math.random() * pool.length)];
+const pickDir = (pool: Dir[]): Dir => pool[Math.floor(Math.random() * pool.length)];
 
 const pickCommandId = (mode: Mode): string => {
   const pool = mode === 'classic' ? CLASSIC_COMMANDS : NRS_COMMANDS;
@@ -92,11 +90,10 @@ const classicBuffer = (command: CommandDef): Step[] =>
   command.steps.filter((step) => step.type === 'dir').map((step) => dirStep(step.dir));
 
 /**
- * Secuencia de NRS: 2 a 4 inputs mezclando botones y direcciones
- * (por ejemplo "atras + 1", "1, 1" o "2, 2"). La cadena nunca termina en
- * direccion: siempre cierra con un boton. Un "abajo" nunca va justo antes
- * de un boton y el mismo boton nunca se repite tres veces seguidas, como
- * en el juego.
+ * Secuencia de NRS: 2 a 4 inputs. Son golpes, o una direccion (atras o
+ * adelante) seguida de golpes: nunca solo direcciones, ni varias
+ * direcciones en la misma cadena. La cadena siempre termina en boton y el
+ * mismo boton nunca se repite tres veces seguidas, como en el juego.
  */
 const nrsBuffer = (): Step[] => {
   const length =
@@ -104,26 +101,18 @@ const nrsBuffer = (): Step[] => {
     Math.floor(Math.random() * (MAX_SEQUENCE_INPUTS - MIN_SEQUENCE_INPUTS + 1));
   const steps: Step[] = [];
 
-  for (let index = 0; index < length; index += 1) {
-    const isLast = index === length - 1;
-    const previous = steps[index - 1];
-    const beforePrevious = steps[index - 2];
-    const previousIsDown = previous?.type === 'dir' && previous.dir === 'down';
+  // Como mucho una direccion, y siempre al principio de la cadena
+  const withDirection = Math.random() < 0.4;
+  if (withDirection) steps.push(dirStep(pickDir(NRS_DIRS_BEFORE_BUTTON)));
+
+  const hits = withDirection ? length - 1 : length;
+  for (let index = 0; index < hits; index += 1) {
+    const previous = steps[steps.length - 1];
+    const beforePrevious = steps[steps.length - 2];
     const repeatsButton =
       previous?.type === 'button' &&
       beforePrevious?.type === 'button' &&
       previous.button === beforePrevious.button;
-
-    // El ultimo input de la cadena es siempre un boton
-    const useButton = isLast || (!previousIsDown && !repeatsButton && Math.random() < 0.5);
-
-    if (!useButton) {
-      // Un abajo nunca va justo antes de un boton: el penultimo paso, si es
-      // direccion, no puede ser abajo.
-      const pool = index === length - 2 ? NRS_DIRS_BEFORE_BUTTON : NRS_DIRS;
-      steps.push(dirStep(pickDir(pool)));
-      continue;
-    }
 
     const pool =
       repeatsButton && previous?.type === 'button'

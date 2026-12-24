@@ -95,7 +95,7 @@ export const es = {
     'El cuadro de señal va aparte de los comandos: los comandos se muestran neutros y lo único que cambia de color es ese cuadro, que va variando como las muchas cosas que pasan en una pelea. Los colores de ruido son de una gama fría parecida (cian, teal, azul profundo, índigo, violeta) pero nunca iguales entre sí, así que tienes que afinar el matiz. A mayor dificultad el color cambia más rápido.',
   'rules.r2.title': 'prepara la entrada (se puede bufferizar)',
   'rules.r2.body':
-    'Antes de la señal azul ejecutas la parte bufferizada. En clásico, shoryuken, haduken, tatsu y super arrancan con un botón (1 o 2) y después el movimiento; 360 y media luna arrancan directamente con el movimiento, sin botón previo. En NRS es una cadena de 2 a 4 inputs que mezcla botones y direcciones (por ejemplo 1 1 2, atrás 2 2 o 2 2 3 2) y siempre termina en botón, nunca en dirección; el mismo botón tampoco se repite tres veces seguidas. Puedes adelantarla, el juego la guarda.',
+    'Antes de la señal azul ejecutas la parte bufferizada. En clásico, shoryuken, haduken, tatsu y super arrancan con un botón (1 o 2) y después el movimiento; 360 y media luna arrancan directamente con el movimiento, sin botón previo. En NRS es una cadena de 2 a 4 inputs: golpes, o una dirección (atrás o adelante) al principio seguida de golpes (por ejemplo 1 1 2 4, atrás 1 2 o 2 3). Nunca hay solo direcciones ni varias direcciones en la misma cadena, y la cadena siempre termina en botón; el mismo botón tampoco se repite tres veces seguidas. Puedes adelantarla, el juego la guarda.',
   'rules.r3.title': 'el azul normal es el hit',
   'rules.r3.body':
     'Cuando el cuadro de señal se pone azul normal empieza la ventana de confirmación. En NRS la confirmación siempre es una cadena: el movimiento de dos teclas más el golpe (por ejemplo ↓→ 1, ↓← 2 o ←→ 3) o el doble golpe (por ejemplo 2 3); nunca una dirección suelta ni un botón suelto. En clásico pulsas el botón de golpe (1 o 2). Arriba nunca sale y un abajo suelto nunca va justo antes de un botón. El azul nunca es relleno, solo el hit. El input que debes confirmar aparece en verde claro.',
@@ -118,7 +118,7 @@ export const es = {
   'rules.controls.stick': 'stick / cruceta',
   'rules.controls.stickBody': 'direcciones y botones de cara para los golpes',
   'rules.nrsNote':
-    'en NRS la confirmación siempre es una cadena: movimiento de dos teclas (abajo adelante, abajo atrás, atrás adelante) más el golpe, o el doble golpe; en la preparación las direcciones pueden ir sueltas (atrás, adelante, abajo) pero la cadena siempre cierra con un botón y arriba nunca sale; los botones activos son 1, 2, 3 y 4, en clásico solo 1 y 2',
+    'en NRS la confirmación siempre es una cadena: movimiento de dos teclas (abajo adelante, abajo atrás, atrás adelante) más el golpe, o el doble golpe; en la preparación la única dirección posible es una sola (atrás o adelante) y va al principio, el abajo solo aparece dentro de las cadenas de la confirmación; los botones activos son 1, 2, 3 y 4, en clásico solo 1 y 2',
 
   'theme.dark': 'oscuro',
   'theme.light': 'claro',
@@ -223,7 +223,7 @@ export const en: Record<StringKey, string> = {
     'The signal box sits apart from the commands: the commands are shown neutral and the only thing that changes color is that box, which varies like all the things happening in a fight. The noise colors come from a similar cold gamut (cyan, teal, deep blue, indigo, violet) but are never identical to each other, so you have to read the hue. At a higher difficulty the color changes faster.',
   'rules.r2.title': 'prepare the input (it can be buffered)',
   'rules.r2.body':
-    'Before the blue signal you execute the buffered part. In classic, shoryuken, haduken, tatsu and super start with a button (1 or 2) and then the motion; 360 and half moon start straight with the motion, with no button first. In NRS it is a chain of 2 to 4 inputs mixing buttons and directions (like 1 1 2, back 2 2 or 2 2 3 2) and it always ends with a button, never with a direction; the same button does not repeat three times in a row either. You can enter it early, the game keeps it.',
+    'Before the blue signal you execute the buffered part. In classic, shoryuken, haduken, tatsu and super start with a button (1 or 2) and then the motion; 360 and half moon start straight with the motion, with no button first. In NRS it is a chain of 2 to 4 inputs: hits, or one direction (back or forward) at the front followed by hits (like 1 1 2 4, back 1 2 or 2 3). There are never only directions and never several directions in the same chain, and the chain always ends with a button; the same button does not repeat three times in a row either. You can enter it early, the game keeps it.',
   'rules.r3.title': 'normal blue is the hit',
   'rules.r3.body':
     'When the signal box turns normal blue the confirmation window opens. In NRS the confirmation is always a chain: the two-key motion plus the hit (like ↓→ 1, ↓← 2 or ←→ 3) or the double hit (like 2 3); never a loose direction and never a loose button. In classic you press the hit button (1 or 2). Up never shows up and a bare down never goes right before a button. Blue is never filler, only the hit. The input you have to confirm shows up in light green.',
@@ -246,7 +246,7 @@ export const en: Record<StringKey, string> = {
   'rules.controls.stick': 'stick / d-pad',
   'rules.controls.stickBody': 'directions and face buttons for the hits',
   'rules.nrsNote':
-    'in NRS the confirmation is always a chain: a two-key motion (down forward, down back, back forward) plus the hit, or the double hit; in the preparation the directions can be loose (back, forward, down) but the chain always ends with a button and up never shows up; the active buttons are 1, 2, 3 and 4, in classic only 1 and 2',
+    'in NRS the confirmation is always a chain: a two-key motion (down forward, down back, back forward) plus the hit, or the double hit; in the preparation the only possible direction is a single one (back or forward) and it goes first, down only shows up inside the confirmation chains; the active buttons are 1, 2, 3 and 4, in classic only 1 and 2',
 
   'theme.dark': 'dark',
   'theme.light': 'light',

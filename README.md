@@ -38,10 +38,11 @@ Cada intento tiene una **preparación** (sin cronometrar) y una **confirmación*
    - **clásico**: las direcciones del comando (shoryuken, haduken, tatsu, 360, media luna, super). El
      golpe de confirmación solo puede ser el **botón 1 (X) o el 2 (Y)**; en clásico los botones 3 y 4 no
      están activos.
-   - **NRS**: una **cadena de 2 a 4 inputs** que mezcla botones (1, 2, 3, 4) y direcciones
-     (por ejemplo `1 1 2`, `atrás 2 2`, `2 2 3 2`). La cadena **siempre termina en botón**, nunca en
-     dirección. Las direcciones son **atrás, adelante y abajo**; arriba nunca sale, un `⬇️` suelto nunca va
-     justo antes de un botón y el mismo botón nunca se repite **tres veces seguidas**.
+   - **NRS**: una **cadena de 2 a 4 inputs**: **golpes**, o **una dirección (atrás o adelante) al principio
+     seguida de golpes** (por ejemplo `1 1 2 4`, `atrás 1 2`, `2 3`). Nunca hay solo direcciones ni varias
+     direcciones en la misma cadena, y la cadena **siempre termina en botón**. El `⬇️` (abajo) solo aparece
+     dentro de las cadenas de la confirmación (`↓→`, `↓←`); en la preparación nunca va suelto. El mismo
+     botón no se repite **tres veces seguidas**.
 3. **Señal azul**: cuando el **cuadro de señal** se pone **azul normal** arranca la ventana de
    confirmación. El azul nunca es relleno: solo el hit.
 4. **Confirmación** (dentro de la ventana). Siempre es una **cadena**, nunca un input suelto:
@@ -78,9 +79,10 @@ combate y tú tienes que estar pendiente de él:
 
 ### Sonido
 
-- **block**: suena cuando se bufferean las entradas de la cadena (al pulsar el botón de arranque en
-  clásico o el primer input en NRS).
-- **hit**: suena cuando aparece la opción de confirmar, es decir, cuando el cuadro de señal se pone azul.
+- **block**: suena con **cada golpe** (pulsación de botón), como si te estuvieras cubriendo. Las direcciones
+  van en silencio.
+- **hit**: suena **cuando sale el color** (señal azul), que es justo donde se mide cuánto tardaste en
+  confirmar la secuencia.
 
 Los dos audios viven en `src/assets/` (`block.mp3` y `hit.mp3`) y se reproducen desde
 `src/hooks/use-game-audio.ts`.

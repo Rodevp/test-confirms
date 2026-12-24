@@ -330,6 +330,15 @@ describe('motor de intentos', () => {
     }
   });
 
+  it('nrs: el abajo solo aparece en la confirmacion, nunca suelto', () => {
+    for (let index = 0; index < 300; index += 1) {
+      const attempt = buildAttempt('nrs', 'normal', index + 1);
+      attempt.buffer.forEach((step) => {
+        if (step.type === 'dir') expect(step.dir).not.toBe('down');
+      });
+    }
+  });
+
   it('nrs: los comandos son cadenas de dos direcciones o el doble golpe', () => {
     const ids = new Set<string>();
     for (let index = 0; index < 200; index += 1) {
@@ -372,6 +381,24 @@ describe('motor de intentos', () => {
       expect(attempt.confirm.every((step) => step.type === 'button')).toBe(true);
     }
     expect(found).toBe(true);
+  });
+
+  it('nrs: la secuencia son golpes, con como mucho una direccion al principio', () => {
+    for (let index = 0; index < 300; index += 1) {
+      const attempt = buildAttempt('nrs', 'normal', index + 1);
+      const dirs = attempt.buffer.filter((step) => step.type === 'dir');
+      const buttons = attempt.buffer.filter((step) => step.type === 'button');
+
+      // Nunca solo direcciones: siempre hay al menos un golpe
+      expect(buttons.length).toBeGreaterThan(0);
+      // Como mucho una direccion en la cadena
+      expect(dirs.length).toBeLessThanOrEqual(1);
+      // Si hay direccion, va al principio y no es abajo
+      if (dirs.length === 1) {
+        expect(attempt.buffer[0].type).toBe('dir');
+        expect((attempt.buffer[0] as { dir: Dir }).dir).not.toBe('down');
+      }
+    }
   });
 
   it('nrs: la cadena termina siempre en boton, nunca en direccion', () => {
